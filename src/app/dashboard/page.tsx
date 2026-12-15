@@ -1,8 +1,8 @@
 import { AlertTriangle, CheckCircle2, Clock3, FileStack } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { getDashboardData } from "@/services/application.service";
-import { formatDurationHours, formatRupiah, getBadgeClass } from "@/lib/format";
 import { UnitChart } from "./unit-chart";
+import { DashboardTables } from "./dashboard-tables";
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -40,50 +40,14 @@ export default async function DashboardPage() {
       </div>
 
       <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-base font-extrabold uppercase tracking-wide text-[#0B5394]">
-          Distribusi Pengajuan per Unit
-        </h2>
+        <h2 className="mb-4 text-base font-extrabold uppercase tracking-wide text-[#0B5394]">Distribusi Pengajuan per Unit</h2>
         <UnitChart data={data.units.map((u) => ({ code: u.code, count: u._count.applications }))} />
       </section>
 
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-base font-extrabold uppercase tracking-wide text-[#0B5394]">
-          Titik Macet / Bottleneck
-        </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-500">
-              <tr>
-                <th className="p-3">No. Register</th>
-                <th className="p-3">Debitur</th>
-                <th className="p-3">Unit</th>
-                <th className="p-3">Status</th>
-                <th className="p-3">Durasi Diam</th>
-                <th className="p-3">Plafon</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.applications.map((a) => (
-                <tr key={a.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/70">
-                  <td className="p-3 font-mono text-xs font-bold text-[#0B5394]">{a.registrationNumber}</td>
-                  <td className="p-3 font-semibold text-slate-800">{a.debtorName}</td>
-                  <td className="p-3 text-slate-600">{a.unit.code}</td>
-                  <td className="p-3">
-                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${getBadgeClass(a.currentStatus.badgeColor)}`}>
-                      {a.currentStatus.name}
-                    </span>
-                  </td>
-                  <td className="p-3 font-bold text-amber-700">{formatDurationHours(a.lastActionAt)}</td>
-                  <td className="p-3 text-slate-700">{formatRupiah(Number(a.plafond))}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {data.applications.length === 0 && (
-            <p className="py-8 text-center text-sm text-slate-400">Belum ada pengajuan aktif.</p>
-          )}
-        </div>
-      </section>
+      <DashboardTables
+        applications={data.applications.map((a) => ({ ...a, plafond: Number(a.plafond), lastActionAt: a.lastActionAt.toISOString() }))}
+        units={data.units}
+      />
     </div>
   );
 }

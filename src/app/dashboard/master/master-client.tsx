@@ -1,84 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useTableControls } from "@/hooks/useTableControls";
+import { EmptyState, Pagination, SortableHeader, TableToolbar } from "@/components/ui/DataTable";
 
-type MasterData = {
-  creditTypes: { id: string; code: string; name: string; sortOrder: number; isActive: boolean }[];
-  creditStatuses: { id: string; code: string; name: string; stage: number; allowedRole: string; badgeColor: string; isFinal: boolean; sortOrder: number }[];
-  units: { id: string; code: string; name: string }[];
-  users: { id: string; username: string; fullName: string; role: string; isActive: boolean; unit: { name: string } }[];
-};
-
+type MasterData = { creditTypes: { id: string; code: string; name: string; sortOrder: number; isActive: boolean }[]; creditStatuses: { id: string; code: string; name: string; stage: number; allowedRole: string; badgeColor: string; isFinal: boolean; sortOrder: number; slaHours?: number }[]; units: { id: string; code: string; name: string }[]; users: { id: string; username: string; fullName: string; role: string; isActive: boolean; unit: { name: string } }[] };
 export function MasterClient() {
-  const [tab, setTab] = useState<"types" | "statuses" | "users">("types");
-  const [data, setData] = useState<MasterData | null>(null);
-  const [msg, setMsg] = useState("");
-
-  async function load() {
-    const res = await fetch("/api/master");
-    if (res.ok) setData(await res.json());
-  }
+  const [tab, setTab] = useState<"types" | "statuses" | "users">("types"); const [data, setData] = useState<MasterData | null>(null); const [msg, setMsg] = useState("");
+  async function load() { const res = await fetch("/api/master"); if (res.ok) setData(await res.json()); }
   useEffect(() => { load(); }, []);
-
-  async function post(payload: Record<string, unknown>) {
-    setMsg("");
-    const res = await fetch("/api/master", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    if (res.ok) { setMsg("Berhasil disimpan."); await load(); }
-  }
-
+  async function post(payload: Record<string, unknown>) { setMsg(""); const res = await fetch("/api/master", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); if (res.ok) { setMsg("Berhasil disimpan."); await load(); } }
   if (!data) return <p className="text-sm text-slate-500">Memuat master data...</p>;
-
-  return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#0D47A1]">Master Data</h1>
-        {msg && <span className="text-sm font-medium text-emerald-700">{msg}</span>}
-      </div>
-      <div className="flex gap-2">
-        {(["types", "statuses", "users"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`rounded px-4 py-2 text-sm font-semibold ${tab === t ? "bg-[#0D47A1] text-white" : "bg-white text-slate-700"}`}>
-            {t === "types" ? "Jenis Kredit" : t === "statuses" ? "Status Kredit" : "User & Unit"}
-          </button>
-        ))}
-      </div>
-
-      {tab === "types" && (
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); post({ action: "createCreditType", code: f.get("code"), name: f.get("name"), sortOrder: f.get("sortOrder") }); e.currentTarget.reset(); }} className="mb-4 flex flex-wrap gap-2">
-            <input name="code" placeholder="Kode (mis. KPR)" required className="rounded border px-3 py-2 text-sm" />
-            <input name="name" placeholder="Nama Jenis Kredit" required className="flex-1 rounded border px-3 py-2 text-sm" />
-            <input name="sortOrder" type="number" defaultValue={10} className="w-24 rounded border px-3 py-2 text-sm" />
-            <button className="rounded bg-[#1565C0] px-4 py-2 text-sm font-semibold text-white">Tambah</button>
-          </form>
-          <table className="w-full text-left text-sm">
-            <thead><tr className="border-b text-xs text-slate-500"><th className="p-2">Kode</th><th className="p-2">Nama</th><th className="p-2">Urutan</th><th className="p-2">Status</th></tr></thead>
-            <tbody>{data.creditTypes.map((ct) => (
-              <tr key={ct.id} className="border-b"><td className="p-2 font-mono">{ct.code}</td><td className="p-2">{ct.name}</td><td className="p-2">{ct.sortOrder}</td><td className="p-2"><button onClick={() => post({ action: "toggleCreditType", id: ct.id, isActive: !ct.isActive })} className="text-xs text-blue-700 underline">{ct.isActive ? "Aktif" : "Nonaktif"}</button></td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-
-      {tab === "statuses" && (
-        <div className="rounded-xl bg-white p-5 shadow-sm overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead><tr className="border-b text-xs text-slate-500"><th className="p-2">Urutan</th><th className="p-2">Tahap</th><th className="p-2">Kode</th><th className="p-2">Nama</th><th className="p-2">Role</th><th className="p-2">Final</th></tr></thead>
-            <tbody>{data.creditStatuses.map((s) => (
-              <tr key={s.id} className="border-b"><td className="p-2">{s.sortOrder}</td><td className="p-2">{s.stage}</td><td className="p-2 font-mono text-xs">{s.code}</td><td className="p-2">{s.name}</td><td className="p-2 text-xs">{s.allowedRole}</td><td className="p-2">{s.isFinal ? "Ya" : "-"}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-
-      {tab === "users" && (
-        <div className="rounded-xl bg-white p-5 shadow-sm overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead><tr className="border-b text-xs text-slate-500"><th className="p-2">Username</th><th className="p-2">Nama</th><th className="p-2">Role</th><th className="p-2">Unit</th><th className="p-2">Aksi</th></tr></thead>
-            <tbody>{data.users.map((u) => (
-              <tr key={u.id} className="border-b"><td className="p-2 font-mono">{u.username}</td><td className="p-2">{u.fullName}</td><td className="p-2 text-xs">{u.role}</td><td className="p-2">{u.unit.name}</td><td className="p-2"><button onClick={() => post({ action: "resetPassword", userId: u.id })} className="text-xs text-blue-700 underline">Reset Password (12345678)</button></td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
+  return <div className="space-y-5"><div className="flex items-center justify-between"><h1 className="text-2xl font-bold text-[#0D47A1]">Master Data</h1>{msg && <span className="text-sm font-medium text-emerald-700">{msg}</span>}</div><div className="flex gap-2">{(["types", "statuses", "users"] as const).map(t => <button key={t} onClick={() => setTab(t)} className={`rounded-xl px-4 py-2 text-sm font-semibold ${tab === t ? "bg-[#0D47A1] text-white" : "bg-white text-slate-700"}`}>{t === "types" ? "Jenis Kredit" : t === "statuses" ? "Status Kredit" : "User & Unit"}</button>)}</div>{tab === "types" && <TypesTable data={data.creditTypes} post={post} />}{tab === "statuses" && <StatusesTable data={data.creditStatuses} />}{tab === "users" && <UsersTable data={data.users} post={post} />}</div>;
 }
+function TypesTable({ data, post }: { data: MasterData["creditTypes"]; post: (p: Record<string, unknown>) => void }) { const t = useTableControls(data, (r,k) => ({ code:r.code, name:r.name, sortOrder:r.sortOrder, status:r.isActive ? "Aktif" : "Nonaktif" }[k]), "sortOrder"); return <div className="rounded-2xl bg-white p-5 shadow-sm"><form onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); post({ action:"createCreditType", code:f.get("code"), name:f.get("name"), sortOrder:f.get("sortOrder") }); e.currentTarget.reset(); }} className="mb-4 flex flex-wrap gap-2"><input name="code" placeholder="Kode" required className="rounded-xl border px-3 py-2 text-sm"/><input name="name" placeholder="Nama Jenis Kredit" required className="flex-1 rounded-xl border px-3 py-2 text-sm"/><input name="sortOrder" type="number" defaultValue={10} className="w-24 rounded-xl border px-3 py-2 text-sm"/><button className="rounded-xl bg-[#1565C0] px-4 py-2 text-sm font-semibold text-white">Tambah</button></form><TableToolbar query={t.query} onQueryChange={t.setSearch} placeholder="Cari kode / nama..." hasFilter={!!t.query} onReset={t.reset}/><div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-sm"><thead><tr><SortableHeader label="Kode" sortKey="code" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="Nama" sortKey="name" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="Urutan" sortKey="sortOrder" align="right" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="Status" sortKey="status" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/></tr></thead><tbody>{t.visible.map(ct=><tr key={ct.id} className="even:bg-slate-50/60 hover:bg-blue-50/60"><td className="px-4 py-3.5 font-mono">{ct.code}</td><td className="px-4 py-3.5">{ct.name}</td><td className="px-4 py-3.5 text-right tabular-nums">{ct.sortOrder}</td><td className="px-4 py-3.5"><button onClick={()=>post({action:"toggleCreditType",id:ct.id,isActive:!ct.isActive})} className="text-xs font-bold text-[#0B5394] underline">{ct.isActive?"Aktif":"Nonaktif"}</button></td></tr>)}</tbody></table></div>{!t.visible.length&&<EmptyState onReset={t.reset}/>}<Pagination page={t.page} totalPages={t.totalPages} total={t.total} pageSize={t.pageSize} onPageChange={t.setPage} onPageSizeChange={t.setPageSize}/></div>; }
+function StatusesTable({ data }: { data: MasterData["creditStatuses"] }) { const t=useTableControls(data,(r,k)=>({stage:r.stage,sortOrder:r.sortOrder,code:r.code,name:r.name,role:r.allowedRole,sla:r.slaHours??0}[k]),"sortOrder"); return <div className="rounded-2xl bg-white p-5 shadow-sm"><TableToolbar query={t.query} onQueryChange={t.setSearch} placeholder="Cari status / kode / role..." hasFilter={!!t.query} onReset={t.reset}/><div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm"><thead><tr><SortableHeader label="Urutan" sortKey="sortOrder" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="Tahap" sortKey="stage" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="Kode" sortKey="code" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="Nama" sortKey="name" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="Role" sortKey="role" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="SLA (Jam)" sortKey="sla" align="right" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/></tr></thead><tbody>{t.visible.map(s=><tr key={s.id} className="even:bg-slate-50/60 hover:bg-blue-50/60"><td className="px-4 py-3.5">{s.sortOrder}</td><td className="px-4 py-3.5">{s.stage}</td><td className="px-4 py-3.5 font-mono text-xs">{s.code}</td><td className="px-4 py-3.5">{s.name}</td><td className="px-4 py-3.5 text-xs">{s.allowedRole}</td><td className="px-4 py-3.5 text-right tabular-nums">{s.slaHours ?? 0}</td></tr>)}</tbody></table></div>{!t.visible.length&&<EmptyState onReset={t.reset}/>}<Pagination page={t.page} totalPages={t.totalPages} total={t.total} pageSize={t.pageSize} onPageChange={t.setPage} onPageSizeChange={t.setPageSize}/></div>; }
+function UsersTable({ data, post }: { data: MasterData["users"]; post: (p: Record<string, unknown>) => void }) { const t=useTableControls(data,(r,k)=>({username:r.username,fullName:r.fullName,role:r.role,unit:r.unit.name,status:r.isActive?"Aktif":"Nonaktif"}[k]),"username"); return <div className="rounded-2xl bg-white p-5 shadow-sm"><TableToolbar query={t.query} onQueryChange={t.setSearch} placeholder="Cari username / nama / unit..." hasFilter={!!t.query} onReset={t.reset}/><div className="overflow-x-auto"><table className="w-full min-w-[800px] text-left text-sm"><thead><tr><SortableHeader label="Username" sortKey="username" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="Nama" sortKey="fullName" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="Role" sortKey="role" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="Unit" sortKey="unit" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><SortableHeader label="Status" sortKey="status" activeKey={t.sortKey} direction={t.direction} onSort={t.sort}/><th className="px-4 py-3.5">Aksi</th></tr></thead><tbody>{t.visible.map(u=><tr key={u.id} className="even:bg-slate-50/60 hover:bg-blue-50/60"><td className="px-4 py-3.5 font-mono">{u.username}</td><td className="px-4 py-3.5">{u.fullName}</td><td className="px-4 py-3.5 text-xs">{u.role}</td><td className="px-4 py-3.5">{u.unit.name}</td><td className="px-4 py-3.5">{u.isActive?"Aktif":"Nonaktif"}</td><td className="px-4 py-3.5"><button onClick={()=>post({action:"resetPassword",userId:u.id})} className="text-xs font-bold text-[#0B5394] underline">Reset Password</button></td></tr>)}</tbody></table></div>{!t.visible.length&&<EmptyState onReset={t.reset}/>}<Pagination page={t.page} totalPages={t.totalPages} total={t.total} pageSize={t.pageSize} onPageChange={t.setPage} onPageSizeChange={t.setPageSize}/></div>; }

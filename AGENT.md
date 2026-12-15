@@ -88,6 +88,7 @@ Dokumen ini adalah kontrak teknis wajib bagi AI coding agent dalam membangun apl
 - **Format Lokal Indonesia**:
   - Mata uang Plafon: Rupiah (`Rp 50.000.000`).
   - Tanggal & Jam: Indonesia / WIB (`09.19 WIB`, `15 Des 2026`).
+- **Standar DataTable**: Seluruh tabel data wajib memakai `useTableControls` dan komponen di `src/components/ui/DataTable.tsx` (sortable header, pagination 10/25/50/100, toolbar pencarian + reset filter, quick copy nomor registrasi, empty state).
 
 ---
 

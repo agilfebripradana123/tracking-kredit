@@ -37,7 +37,18 @@ Implementasi modern menggunakan `Plus Jakarta Sans`, Tailwind CSS v4 melalui `@i
 - Gunakan `lucide-react` untuk ikon, `sonner` untuk toast, `recharts` untuk grafik, dan helper `cn()` dari `src/lib/utils.ts` untuk penggabungan class.
 - Interaksi tombol memakai `transition-all duration-200`, fokus input memakai ring biru, dan status aktif memakai indikator hijau beranimasi pada linimasa.
 
-## 4. Struktur Layout & Halaman
+## 4. Standar User-Friendly DataTable
+
+Seluruh tabel data wajib memakai komponen reusable `src/components/ui/DataTable.tsx` dan hook `src/hooks/useTableControls.ts`.
+
+- Header kolom sortable dengan ikon `ArrowUpDown`, `ArrowUp`, atau `ArrowDown`; dukung string, angka, nominal, dan tanggal.
+- Pagination client-side dengan pilihan 10/25/50/100 baris, First/Prev/Next/Last, nomor halaman, elipsis, dan info rentang data.
+- Toolbar pencarian real-time, filter relevan, tombol clear `X`, dan Reset Filter.
+- Header sticky, zebra striping, hover highlight, padding `px-4 py-3.5`, alignment angka rata kanan dan teks panjang `line-clamp-2` dengan `title`.
+- Quick action salin Nomor Registrasi memakai ikon `Copy` dan toast `sonner`.
+- Empty state wajib informatif dengan ikon `SearchX`/`FolderOpen` dan tombol Reset Pencarian.
+
+## 5. Struktur Layout & Halaman
 
 ### 3.1 Halaman Lacak Publik (`/`)
 - **Header Kiri**: Logo & teks **TRACKING KREDIT** *by PT BPR BANK WONOSOBO (PERSERODA)*.

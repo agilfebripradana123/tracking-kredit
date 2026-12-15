@@ -60,6 +60,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - `prisma/seed-dummy.ts` ditambahkan: 24 pengajuan demo lintas 16 unit, 6 selesai, 6 bottleneck, 6 normal, 3 kasus SLIK/revisi, 3 ditolak, histori kronologis, dan dokumen dummy. Prefix data demo: `DEMO-`.
 - `scripts/e2e-test.ts` ditambahkan sebagai integrity suite: validasi akun/password, 16 unit, master data, 24 dummy, histori, dokumen, fixture isolasi cabang, dan CRUD CreditType.
 - Hasil E2E: lulus (`units: 16`, `dummyApplications: 24`). Contoh nomor demo: `DEMO-001/PUSAT/600557/12/2026`, `DEMO-002/KALIKAJAR/600557/12/2026`, `DEMO-003/KERTEK/600557/12/2026`, `DEMO-004/SAPURAN/600557/12/2026`, `DEMO-005/KEPIL/600557/12/2026`, `DEMO-006/KALIWIRO/600557/12/2026`.
+- Seluruh tabel data (`/dashboard/riwayat`, `/dashboard`, `/dashboard/master`) ditingkatkan memakai `src/hooks/useTableControls.ts` & `src/components/ui/DataTable.tsx` (sortable header asc/desc, pagination 10/25/50/100, toolbar pencarian + reset, salin No. Register dengan toast, zebra striping, sticky header, empty state).
 
 ---
 
