@@ -12,7 +12,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
     <main className="min-h-screen bg-slate-50 font-sans text-slate-900">
       <header className="border-b-4 border-[#0B5394] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 md:px-8">
-          <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={360} height={72} className="h-14 w-auto object-contain" priority />
+          <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={520} height={138} className="h-20 w-auto object-contain" priority />
           <Link href="/login" className="inline-flex items-center gap-2 rounded-md bg-[#0B5394] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#083B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5394]">
             <LogIn className="h-4 w-4" /> Login petugas
           </Link>
