@@ -64,6 +64,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Master data diselaraskan ke **16 Unit Kerja resmi (kode `01`–`20`)** dan **27 Akun User Resmi** di `prisma/schema.prisma` (`unitCodeNumber`), `prisma/seed.ts`, `prisma/seed-dummy.ts`, `docs/SETUP_AND_RUN.md`, dan `README.md`.
 - Perbaikan UI/UX lanjutan: badge status tabel `truncate` + tooltip, tombol aksi `whitespace-nowrap`, sidebar sticky + highlight menu aktif (`src/app/dashboard/sidebar-nav.tsx`), `z-index` topbar (`z-30`), keterangan default password `12345678` pada reset password di Master Data, serta dokumentasi lengkap akun di `docs/SETUP_AND_RUN.md`.
 - Halaman publik `/` dirancang ulang agar lebih ramah pengguna dan tidak terasa seperti template: layout dua kolom, form pelacakan lebih jelas, hasil status dan linimasa lebih terstruktur, pesan error informatif, panduan pengguna, dan tampilan responsif tanpa dekorasi berlebihan.
+- Header/topbar pada halaman publik dan dashboard kini menggunakan logo resmi `public/logo.webp` melalui `next/image` (`priority`) menggantikan ikon generik.
 
 ---
 

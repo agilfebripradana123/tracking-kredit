@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Building2, ClipboardCopy, LogIn, Search } from "lucide-react";
+import { ClipboardCopy, LogIn, Search } from "lucide-react";
 import { getPublicApplication } from "@/services/application.service";
 import { formatWIB, getBadgeClass } from "@/lib/format";
 
@@ -9,18 +10,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
 
   return (
     <main className="min-h-screen bg-slate-50 font-sans text-slate-900">
-      <header className="border-b-4 border-[#083B6B] bg-[#0B5394] text-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 md:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-white/10 ring-1 ring-white/25">
-              <Building2 className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-base font-bold tracking-normal">Tracking Kredit</div>
-              <div className="text-[11px] font-medium text-blue-100">PT BPR Bank Wonosobo (Perseroda)</div>
-            </div>
-          </div>
-          <Link href="/login" className="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-semibold text-[#0B5394] transition-colors hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+      <header className="border-b-4 border-[#0B5394] bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 md:px-8">
+          <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={220} height={44} className="h-10 w-auto object-contain" priority />
+          <Link href="/login" className="inline-flex items-center gap-2 rounded-md bg-[#0B5394] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#083B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5394]">
             <LogIn className="h-4 w-4" /> Login petugas
           </Link>
         </div>
