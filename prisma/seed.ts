@@ -367,6 +367,11 @@ async function main() {
     });
   }
 
+  const officialUsernames = OFFICIAL_USERS.map((u) => u.username);
+  await prisma.user.deleteMany({ where: { username: { notIn: officialUsernames } } }).catch(async () => {
+    await prisma.user.updateMany({ where: { username: { notIn: officialUsernames } }, data: { isActive: false } });
+  });
+
   // 4. Seed CreditTypes
   for (const ct of CREDIT_TYPES) {
     await prisma.creditType.upsert({

@@ -62,6 +62,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Hasil E2E: lulus (`units: 16`, `dummyApplications: 24`). Contoh nomor demo: `DEMO-001/PUSAT/600557/12/2026`, `DEMO-002/KALIKAJAR/600557/12/2026`, `DEMO-003/KERTEK/600557/12/2026`, `DEMO-004/SAPURAN/600557/12/2026`, `DEMO-005/KEPIL/600557/12/2026`, `DEMO-006/KALIWIRO/600557/12/2026`.
 - Seluruh tabel data (`/dashboard/riwayat`, `/dashboard`, `/dashboard/master`) ditingkatkan memakai `src/hooks/useTableControls.ts` & `src/components/ui/DataTable.tsx` (sortable header asc/desc, pagination 10/25/50/100, toolbar pencarian + reset, salin No. Register dengan toast, zebra striping, sticky header, empty state).
 - Master data diselaraskan ke **16 Unit Kerja resmi (kode `01`–`20`)** dan **27 Akun User Resmi** di `prisma/schema.prisma` (`unitCodeNumber`), `prisma/seed.ts`, `prisma/seed-dummy.ts`, `docs/SETUP_AND_RUN.md`, dan `README.md`.
+- Perbaikan UI/UX lanjutan: badge status tabel `truncate` + tooltip, tombol aksi `whitespace-nowrap`, sidebar sticky + highlight menu aktif (`src/app/dashboard/sidebar-nav.tsx`), `z-index` topbar (`z-30`), keterangan default password `12345678` pada reset password di Master Data, serta dokumentasi lengkap akun di `docs/SETUP_AND_RUN.md`.
 
 ---
 
