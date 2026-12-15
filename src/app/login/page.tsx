@@ -8,7 +8,7 @@ export default function LoginPage() {
       <header className="border-b-4 border-[#0B5394] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 md:px-8">
           <Link href="/" className="inline-flex items-center">
-            <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={300} height={60} className="h-12 w-auto object-contain" priority />
+            <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={360} height={72} className="h-14 w-auto object-contain" priority />
           </Link>
         </div>
       </header>

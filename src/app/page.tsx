@@ -12,7 +12,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
     <main className="min-h-screen bg-slate-50 font-sans text-slate-900">
       <header className="border-b-4 border-[#0B5394] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 md:px-8">
-          <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={300} height={60} className="h-12 w-auto object-contain" priority />
+          <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={360} height={72} className="h-14 w-auto object-contain" priority />
           <Link href="/login" className="inline-flex items-center gap-2 rounded-md bg-[#0B5394] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#083B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5394]">
             <LogIn className="h-4 w-4" /> Login petugas
           </Link>
@@ -39,6 +39,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
                       defaultValue={registration}
                       placeholder="Contoh: 001/PUSAT/600557/12/2026"
                       autoComplete="off"
+                      required
                       autoFocus
                       className="h-12 w-full rounded-md border border-slate-300 bg-white pl-10 pr-3 font-mono text-sm outline-none transition-colors placeholder:text-slate-400 focus:border-[#0B5394] focus:ring-2 focus:ring-blue-100"
                     />
@@ -50,7 +51,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
                 <p className="text-xs leading-relaxed text-slate-500">Nomor ada di bukti registrasi cabang, dengan format urut/unit/kode bank/bulan/tahun.</p>
               </form>
 
-              {registration && !app && (
+              {registration !== undefined && !registration.trim() && (
+                <div role="alert" className="mt-5 border-l-4 border-amber-500 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                  <span className="font-semibold">Nomor registrasi belum diisi.</span>{" "}
+                  Masukkan nomor registrasi dari bukti pengajuan, lalu klik Tampilkan status.
+                </div>
+              )}
+
+              {registration?.trim() && !app && (
                 <div role="alert" className="mt-5 border-l-4 border-red-600 bg-red-50 px-4 py-3 text-sm text-red-800">
                   <span className="font-semibold">Nomor registrasi tidak ditemukan.</span>{" "}
                   Periksa kembali nomor pada bukti pengajuan, lalu coba lagi.
