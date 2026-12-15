@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  CUSTOMER_SERVICE
+  MARKETING
+  KABAG_KREDIT
+  KASUBBAG_ANALIS
+  STAFF_ANALIS
+  PE_KEPATUHAN
+  ADMIN_JAMINAN
+  ADMIN_LEGAL
+  ADMIN_KREDIT
+  KABAG_LEGAL
+  DIREKSI
+  KASUBBAG_PELAYANAN
+}
+
+model Unit {
+  id           String   @id @default(cuid())
+  code         String   @unique @db.VarChar(32)
+  name         String   @db.VarChar(100)
+  bankCode     String   @default("600557") @db.VarChar(16)
+  isHeadOffice Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  users        User[]
+  applications CreditApplication[]
+  histories    CreditHistory[]
+
+  @@index([isActive, isHeadOffice])
+  @@map("units")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique @db.VarChar(64)
+  passwordHash String   @db.VarChar(255)
+  fullName     String   @db.VarChar(120)
+  role         Role
+  unitId       String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  unit                Unit                @relation(fields: [unitId], references: [id])
+  createdApplications CreditApplication[] @relation("CreatedByUser")
+  histories           CreditHistory[]
+  uploadedDocuments   CreditDocument[]
+
+  @@index([unitId, role, isActive])
+  @@map("users")
+}
+
+model CreditType {
+  id          String   @id @default(cuid())
+  code        String   @unique @db.VarChar(32)
+  name        String   @db.VarChar(100)
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  applications CreditApplication[]
+
+  @@index([isActive, sortOrder])
+  @@map("credit_types")
+}
+
+model CreditStatus {
+  id         String   @id @default(cuid())
+  code       String   @unique @db.VarChar(64)
+  name       String   @db.VarChar(150)
+  stage      Int
+  allowedRole Role
+  badgeColor     String   @default("blue") @db.VarChar(32)
+  slaHours       Int      @default(24)
+  isFinal        Boolean  @default(false)
+  isPublicVisible Boolean @default(true)
+  sortOrder      Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  applications CreditApplication[]
+  histories    CreditHistory[]
+
+  @@index([stage, sortOrder, isActive])
+  @@index([allowedRole, isActive])
+  @@map("credit_statuses")
+}
+
+model CreditApplication {
+  id                 String   @id @default(cuid())
+  registrationNumber String   @unique @db.VarChar(64)
+  sequenceNumber     Int
+  regMonth           Int
+  regYear            Int
+  debtorName         String   @db.VarChar(150)
+  debtorAddress      String   @db.Text
+  debtorPhone        String   @db.VarChar(32)
+  marketingPhone     String   @db.VarChar(32)
+  plafond            Decimal  @db.Decimal(18, 2)
+  tenorMonths        Int
+  unitId             String
+  creditTypeId       String
+  currentStatusId    String
+  createdById        String
+  lastActionAt       DateTime @default(now())
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  unit          Unit             @relation(fields: [unitId], references: [id])
+  creditType    CreditType       @relation(fields: [creditTypeId], references: [id])
+  currentStatus CreditStatus     @relation(fields: [currentStatusId], references: [id])
+  createdBy     User             @relation("CreatedByUser", fields: [createdById], references: [id])
+  histories     CreditHistory[]
+  documents     CreditDocument[]
+
+  @@unique([unitId, regYear, regMonth, sequenceNumber])
+  @@index([unitId, currentStatusId])
+  @@index([currentStatusId, lastActionAt])
+  @@index([createdAt])
+  @@map("credit_applications")
+}
+
+model CreditHistory {
+  id            String   @id @default(cuid())
+  applicationId String
+  statusId      String
+  userId        String
+  unitId        String
+  note          String?  @db.Text
+  createdAt     DateTime @default(now())
+
+  application CreditApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  status      CreditStatus      @relation(fields: [statusId], references: [id])
+  user        User              @relation(fields: [userId], references: [id])
+  unit        Unit              @relation(fields: [unitId], references: [id])
+  documents   CreditDocument[]
+
+  @@index([applicationId, createdAt])
+  @@index([statusId])
+  @@index([unitId, createdAt])
+  @@map("credit_histories")
+}
+
+model CreditDocument {
+  id            String   @id @default(cuid())
+  applicationId String
+  historyId     String?
+  docType       String   @db.VarChar(32)
+  fileName      String   @db.VarChar(255)
+  fileUrl       String   @db.VarChar(500)
+  uploadedById  String
+  createdAt     DateTime @default(now())
+
+  application CreditApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  history     CreditHistory?    @relation(fields: [historyId], references: [id], onDelete: SetNull)
+  uploadedBy  User              @relation(fields: [uploadedById], references: [id])
+
+  @@index([applicationId])
+  @@index([historyId])
+  @@map("credit_documents")
+}

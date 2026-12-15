@@ -1,0 +1,98 @@
+import { Role, Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { canAccessAllUnits, SessionPayload } from "@/lib/auth";
+
+const applicationInclude = {
+  unit: true,
+  creditType: true,
+  currentStatus: true,
+  createdBy: true,
+  documents: { orderBy: { createdAt: "asc" as const } },
+  histories: {
+    orderBy: { createdAt: "asc" as const },
+    include: { status: true, user: true, unit: true, documents: true },
+  },
+};
+
+function scope(user: SessionPayload): Prisma.CreditApplicationWhereInput {
+  return canAccessAllUnits(user) ? {} : { unitId: user.unitId };
+}
+
+export async function getDashboardData(user: SessionPayload) {
+  const where = scope(user);
+  const [total, final, rejected, active, applications, units] = await Promise.all([
+    prisma.creditApplication.count({ where }),
+    prisma.creditApplication.count({ where: { ...where, currentStatus: { isFinal: true } } }),
+    prisma.creditApplication.count({ where: { ...where, currentStatus: { code: { in: ["KEPUTUSAN_DITOLAK", "DITOLAK"] } } } }),
+    prisma.creditApplication.count({ where: { ...where, currentStatus: { isFinal: false } } }),
+    prisma.creditApplication.findMany({
+      where: { ...where, currentStatus: { isFinal: false } },
+      take: 20,
+      orderBy: { lastActionAt: "asc" },
+      include: { unit: true, currentStatus: true },
+    }),
+    prisma.unit.findMany({
+      where: canAccessAllUnits(user) ? { isActive: true } : { id: user.unitId },
+      orderBy: { code: "asc" },
+      include: { _count: { select: { applications: true } } },
+    }),
+  ]);
+  return { total, final, rejected, active, applications, units };
+}
+
+export async function listApplications(user: SessionPayload, search?: string, unitId?: string, statusId?: string) {
+  const where: Prisma.CreditApplicationWhereInput = {
+    ...scope(user),
+    ...(search ? { OR: [{ debtorName: { contains: search } }, { registrationNumber: { contains: search } }] } : {}),
+    ...(canAccessAllUnits(user) && unitId ? { unitId } : {}),
+    ...(statusId ? { currentStatusId: statusId } : {}),
+  };
+  return prisma.creditApplication.findMany({ where, orderBy: { createdAt: "desc" }, include: applicationInclude });
+}
+
+export async function getApplicationForUser(user: SessionPayload, registrationNumber: string) {
+  return prisma.creditApplication.findFirst({ where: { registrationNumber, ...scope(user) }, include: applicationInclude });
+}
+
+export async function getPublicApplication(registrationNumber: string) {
+  return prisma.creditApplication.findUnique({
+    where: { registrationNumber },
+    include: {
+      currentStatus: true,
+      histories: {
+        where: { status: { isPublicVisible: true } },
+        orderBy: { createdAt: "asc" },
+        include: { status: true, unit: true },
+      },
+    },
+  });
+}
+
+export async function createApplication(user: SessionPayload, input: {
+  debtorName: string; debtorAddress: string; debtorPhone: string; marketingPhone: string;
+  plafond: number; tenorMonths: number; creditTypeId: string; note?: string;
+}) {
+  if (user.role !== Role.CUSTOMER_SERVICE && user.role !== Role.SUPER_ADMIN) throw new Error("Role tidak berwenang membuat registrasi.");
+  const now = new Date();
+  return prisma.$transaction(async (tx) => {
+    const unit = await tx.unit.findUniqueOrThrow({ where: { id: user.unitId } });
+    const status = await tx.creditStatus.findFirstOrThrow({ where: { code: "REGISTRASI_BARU", isActive: true } });
+    const last = await tx.creditApplication.findFirst({ where: { unitId: unit.id, regMonth: now.getMonth() + 1, regYear: now.getFullYear() }, orderBy: { sequenceNumber: "desc" }, select: { sequenceNumber: true } });
+    const sequenceNumber = (last?.sequenceNumber ?? 0) + 1;
+    const registrationNumber = `${String(sequenceNumber).padStart(3, "0")}/${unit.code}/600557/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+    const application = await tx.creditApplication.create({ data: { registrationNumber, sequenceNumber, regMonth: now.getMonth() + 1, regYear: now.getFullYear(), debtorName: input.debtorName, debtorAddress: input.debtorAddress, debtorPhone: input.debtorPhone, marketingPhone: input.marketingPhone, plafond: input.plafond, tenorMonths: input.tenorMonths, unitId: user.unitId, creditTypeId: input.creditTypeId, currentStatusId: status.id, createdById: user.userId, histories: { create: { statusId: status.id, userId: user.userId, unitId: user.unitId, note: input.note } } }, include: applicationInclude });
+    return application;
+  });
+}
+
+export async function updateApplicationStatus(user: SessionPayload, applicationId: string, statusId: string, note?: string) {
+  const application = await prisma.creditApplication.findFirst({ where: { id: applicationId, ...scope(user) } });
+  if (!application) throw new Error("Pengajuan tidak ditemukan atau di luar unit Anda.");
+  const status = await prisma.creditStatus.findFirst({ where: { id: statusId, isActive: true } });
+  if (!status) throw new Error("Status tidak valid.");
+  if (user.role !== Role.SUPER_ADMIN && status.allowedRole !== user.role) throw new Error("Role tidak berwenang memilih status ini.");
+  return prisma.$transaction(async (tx) => {
+    await tx.creditApplication.update({ where: { id: application.id }, data: { currentStatusId: status.id, lastActionAt: new Date() } });
+    return tx.creditHistory.create({ data: { applicationId: application.id, statusId: status.id, userId: user.userId, unitId: user.unitId, note } });
+  });
+}

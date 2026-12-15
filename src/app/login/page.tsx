@@ -1,0 +1,2 @@
+import { LoginForm } from "./login-form";
+export default function LoginPage() { return <main className="flex min-h-screen items-center justify-center bg-[#0D47A1] p-6"><div className="w-full max-w-md rounded-xl bg-white p-8 shadow-2xl"><h1 className="mb-1 text-2xl font-bold text-[#0D47A1]">Tracking Kredit BPR</h1><p className="mb-6 text-slate-500">Masuk ke sistem pelacakan kredit</p><LoginForm /></div></main>; }

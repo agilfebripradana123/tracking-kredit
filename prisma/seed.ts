@@ -1,0 +1,465 @@
+import { PrismaClient, Role } from "@prisma/client";
+import bcrypt from "bcryptjs";
+
+const prisma = new PrismaClient();
+
+const UNITS = [
+  { code: "PUSAT", name: "Kantor Pusat", isHeadOffice: true },
+  { code: "KALIKAJAR", name: "Cabang Kalikajar", isHeadOffice: false },
+  { code: "KERTEK", name: "Cabang Kertek", isHeadOffice: false },
+  { code: "SAPURAN", name: "Cabang Sapuran", isHeadOffice: false },
+  { code: "KEPIL", name: "Cabang Kepil", isHeadOffice: false },
+  { code: "KALIWIRO", name: "Cabang Kaliwiro", isHeadOffice: false },
+  { code: "WADASLINTANG", name: "Cabang Wadaslintang", isHeadOffice: false },
+  { code: "LEKSONO", name: "Cabang Leksono", isHeadOffice: false },
+  { code: "SUKOHARJO", name: "Cabang Sukoharjo", isHeadOffice: false },
+  { code: "SELOMERTO", name: "Cabang Selomerto", isHeadOffice: false },
+  { code: "MOJOTENGAH", name: "Cabang Mojotengah", isHeadOffice: false },
+  { code: "GARUNG", name: "Cabang Garung", isHeadOffice: false },
+  { code: "KEJAJAR", name: "Cabang Kejajar", isHeadOffice: false },
+  { code: "WATUMALANG", name: "Cabang Watumalang", isHeadOffice: false },
+  { code: "WONOSOBO_KOTA", name: "Cabang Wonosobo Kota", isHeadOffice: false },
+  { code: "KALIBAWANG", name: "Cabang Kalibawang", isHeadOffice: false },
+] as const;
+
+const OPERATIONAL_ROLES: Array<{
+  role: Role;
+  prefix: string;
+  title: string;
+}> = [
+  { role: Role.CUSTOMER_SERVICE, prefix: "cs", title: "Customer Service" },
+  { role: Role.MARKETING, prefix: "marketing", title: "Marketing" },
+  { role: Role.KABAG_KREDIT, prefix: "kabag_kredit", title: "Kabag Kredit" },
+  { role: Role.KASUBBAG_ANALIS, prefix: "kasubbag_analis", title: "Kasubbag Analis" },
+  { role: Role.STAFF_ANALIS, prefix: "analis", title: "Staff Analis" },
+  { role: Role.PE_KEPATUHAN, prefix: "pe_kepatuhan", title: "PE Kepatuhan" },
+  { role: Role.ADMIN_JAMINAN, prefix: "admin_jaminan", title: "Admin Jaminan" },
+  { role: Role.ADMIN_LEGAL, prefix: "admin_legal", title: "Admin Legal" },
+  { role: Role.ADMIN_KREDIT, prefix: "admin_kredit", title: "Admin Kredit" },
+  { role: Role.KABAG_LEGAL, prefix: "kabag_legal", title: "Kabag Legal" },
+  { role: Role.DIREKSI, prefix: "direksi", title: "Direksi" },
+  { role: Role.KASUBBAG_PELAYANAN, prefix: "kasubbag_pelayanan", title: "Kasubbag Pelayanan" },
+];
+
+const CREDIT_TYPES = [
+  {
+    code: "KMK",
+    name: "Kredit Modal Kerja",
+    description: "Pembiayaan modal kerja usaha produktif dan perdagangan.",
+    sortOrder: 1,
+  },
+  {
+    code: "KI",
+    name: "Kredit Investasi",
+    description: "Pembiayaan pengadaan aset produktif dan ekspansi usaha.",
+    sortOrder: 2,
+  },
+  {
+    code: "KKP",
+    name: "Kredit Konsumtif / Pegawai",
+    description: "Pembiayaan kebutuhan konsumtif dan pegawai tetap.",
+    sortOrder: 3,
+  },
+  {
+    code: "KMU",
+    name: "Kredit Mikro / UMKM",
+    description: "Pembiayaan skala mikro dan UMKM daerah.",
+    sortOrder: 4,
+  },
+];
+
+const CREDIT_STATUSES: Array<{
+  code: string;
+  name: string;
+  stage: number;
+  allowedRole: Role;
+  badgeColor: string;
+  isFinal: boolean;
+  sortOrder: number;
+}> = [
+  // Tahap 1
+  {
+    code: "REGISTRASI_BARU",
+    name: "Registrasi Baru (CS)",
+    stage: 1,
+    allowedRole: Role.CUSTOMER_SERVICE,
+    badgeColor: "blue",
+    isFinal: false,
+    sortOrder: 10,
+  },
+  {
+    code: "PERMINTAAN_SLIK",
+    name: "Permintaan & Upload SLIK (Marketing)",
+    stage: 1,
+    allowedRole: Role.MARKETING,
+    badgeColor: "blue",
+    isFinal: false,
+    sortOrder: 20,
+  },
+  {
+    code: "SLIK_BERMASALAH",
+    name: "SLIK Bermasalah - Konfirmasi Debitur",
+    stage: 1,
+    allowedRole: Role.MARKETING,
+    badgeColor: "amber",
+    isFinal: false,
+    sortOrder: 30,
+  },
+  {
+    code: "VERIFIKASI_KABAG_KREDIT",
+    name: "Verifikasi Berkas (Kabag Kredit)",
+    stage: 1,
+    allowedRole: Role.KABAG_KREDIT,
+    badgeColor: "blue",
+    isFinal: false,
+    sortOrder: 40,
+  },
+  {
+    code: "MULAI_ANALISA",
+    name: "Mulai Proses Analisa (Kasubbag Analis)",
+    stage: 1,
+    allowedRole: Role.KASUBBAG_ANALIS,
+    badgeColor: "purple",
+    isFinal: false,
+    sortOrder: 50,
+  },
+  {
+    code: "PROSES_ANALISA",
+    name: "Proses Analisa Kredit (Staff Analis)",
+    stage: 1,
+    allowedRole: Role.STAFF_ANALIS,
+    badgeColor: "purple",
+    isFinal: false,
+    sortOrder: 60,
+  },
+  {
+    code: "ASSESSMENT_KEPATUHAN",
+    name: "Proses Assessment Kepatuhan / Manrisk (PE Kepatuhan)",
+    stage: 1,
+    allowedRole: Role.PE_KEPATUHAN,
+    badgeColor: "amber",
+    isFinal: false,
+    sortOrder: 70,
+  },
+  {
+    code: "SELESAI_ASSESSMENT",
+    name: "Selesai Assessment (PE Kepatuhan)",
+    stage: 1,
+    allowedRole: Role.PE_KEPATUHAN,
+    badgeColor: "emerald",
+    isFinal: false,
+    sortOrder: 80,
+  },
+  {
+    code: "ANALISA_SELESAI_KOMITE",
+    name: "Proses Analisa Selesai / Komite (Kasubbag Analis)",
+    stage: 1,
+    allowedRole: Role.KASUBBAG_ANALIS,
+    badgeColor: "purple",
+    isFinal: false,
+    sortOrder: 90,
+  },
+  {
+    code: "KEPUTUSAN_DISETUJUI",
+    name: "Keputusan: Disetujui",
+    stage: 1,
+    allowedRole: Role.KASUBBAG_ANALIS,
+    badgeColor: "emerald",
+    isFinal: false,
+    sortOrder: 100,
+  },
+  {
+    code: "KEPUTUSAN_DISETUJUI_PERUBAHAN",
+    name: "Keputusan: Disetujui Dengan Perubahan",
+    stage: 1,
+    allowedRole: Role.KASUBBAG_ANALIS,
+    badgeColor: "amber",
+    isFinal: false,
+    sortOrder: 110,
+  },
+  {
+    code: "KEPUTUSAN_DITOLAK",
+    name: "Keputusan: Ditolak",
+    stage: 1,
+    allowedRole: Role.KASUBBAG_ANALIS,
+    badgeColor: "red",
+    isFinal: true,
+    sortOrder: 120,
+  },
+
+  // Tahap 2
+  {
+    code: "PEMERIKSAAN_JAMINAN",
+    name: "Pemeriksaan Dokumen & Jaminan (Admin Jaminan)",
+    stage: 2,
+    allowedRole: Role.ADMIN_JAMINAN,
+    badgeColor: "blue",
+    isFinal: false,
+    sortOrder: 200,
+  },
+  {
+    code: "KONFIRMASI_MARKETING_DOKUMEN",
+    name: "Menunggu Konfirmasi Marketing (Dokumen Tidak Lengkap)",
+    stage: 2,
+    allowedRole: Role.MARKETING,
+    badgeColor: "amber",
+    isFinal: false,
+    sortOrder: 210,
+  },
+  {
+    code: "DOKUMEN_JAMINAN_LENGKAP",
+    name: "Dokumen Jaminan Lengkap (Admin Jaminan)",
+    stage: 2,
+    allowedRole: Role.ADMIN_JAMINAN,
+    badgeColor: "emerald",
+    isFinal: false,
+    sortOrder: 220,
+  },
+  {
+    code: "HITUNG_BIAYA_NOTARIS",
+    name: "Hitung Biaya Notaris (Admin Legal)",
+    stage: 2,
+    allowedRole: Role.ADMIN_LEGAL,
+    badgeColor: "blue",
+    isFinal: false,
+    sortOrder: 230,
+  },
+  {
+    code: "POTONGAN_DAN_SPPK",
+    name: "Pembuatan Rincian Potongan & Upload SPPK (Admin Kredit)",
+    stage: 2,
+    allowedRole: Role.ADMIN_KREDIT,
+    badgeColor: "purple",
+    isFinal: false,
+    sortOrder: 240,
+  },
+  {
+    code: "KONFIRMASI_SPPK_DEBITUR",
+    name: "Konfirmasi SPPK ke Debitur (Marketing)",
+    stage: 2,
+    allowedRole: Role.MARKETING,
+    badgeColor: "amber",
+    isFinal: false,
+    sortOrder: 250,
+  },
+  {
+    code: "DEBITUR_SETUJU_SPPK",
+    name: "Debitur Setuju SPPK - Input Master Pinjaman (Admin Kredit)",
+    stage: 2,
+    allowedRole: Role.ADMIN_KREDIT,
+    badgeColor: "emerald",
+    isFinal: false,
+    sortOrder: 260,
+  },
+
+  // Tahap 3
+  {
+    code: "PEMERIKSAAN_LEGALITAS",
+    name: "Pemeriksaan Dokumen Legalitas (Admin Legal)",
+    stage: 3,
+    allowedRole: Role.ADMIN_LEGAL,
+    badgeColor: "blue",
+    isFinal: false,
+    sortOrder: 300,
+  },
+  {
+    code: "VERIFIKASI_KABAG_LEGAL",
+    name: "Verifikasi Dokumen & Master Pinjaman (Kabag Legal)",
+    stage: 3,
+    allowedRole: Role.KABAG_LEGAL,
+    badgeColor: "purple",
+    isFinal: false,
+    sortOrder: 310,
+  },
+  {
+    code: "DIKEMBALIKAN_KOREKSI_LEGAL",
+    name: "Dikembalikan Untuk Koreksi (Kabag Legal)",
+    stage: 3,
+    allowedRole: Role.KABAG_LEGAL,
+    badgeColor: "red",
+    isFinal: false,
+    sortOrder: 320,
+  },
+  {
+    code: "PROSES_TTD_DIREKSI",
+    name: "Proses Tanda Tangan Direksi (Kabag Legal / Direksi)",
+    stage: 3,
+    allowedRole: Role.DIREKSI,
+    badgeColor: "amber",
+    isFinal: false,
+    sortOrder: 330,
+  },
+  {
+    code: "TTD_DIREKSI_SELESAI",
+    name: "Tanda Tangan Direksi Selesai",
+    stage: 3,
+    allowedRole: Role.DIREKSI,
+    badgeColor: "emerald",
+    isFinal: false,
+    sortOrder: 340,
+  },
+  {
+    code: "BERKAS_SIAP_DICAIRKAN",
+    name: "Berkas Siap Dicairkan (Kasubbag Pelayanan)",
+    stage: 3,
+    allowedRole: Role.KASUBBAG_PELAYANAN,
+    badgeColor: "emerald",
+    isFinal: true,
+    sortOrder: 350,
+  },
+];
+
+async function main() {
+  const passwordHash = await bcrypt.hash("12345678", 10);
+
+  // 1. Seed 16 Units
+  const unitMap = new Map<string, string>();
+  for (const unit of UNITS) {
+    const upserted = await prisma.unit.upsert({
+      where: { code: unit.code },
+      update: {
+        name: unit.name,
+        bankCode: "600557",
+        isHeadOffice: unit.isHeadOffice,
+        isActive: true,
+      },
+      create: {
+        code: unit.code,
+        name: unit.name,
+        bankCode: "600557",
+        isHeadOffice: unit.isHeadOffice,
+        isActive: true,
+      },
+    });
+    unitMap.set(unit.code, upserted.id);
+  }
+
+  const pusatId = unitMap.get("PUSAT")!;
+
+  // 2. Seed Core Head Office Accounts
+  await prisma.user.upsert({
+    where: { username: "admin" },
+    update: {
+      fullName: "Super Administrator",
+      role: Role.SUPER_ADMIN,
+      unitId: pusatId,
+      isActive: true,
+    },
+    create: {
+      username: "admin",
+      passwordHash,
+      fullName: "Super Administrator",
+      role: Role.SUPER_ADMIN,
+      unitId: pusatId,
+      isActive: true,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { username: "pimpinan" },
+    update: {
+      fullName: "Pimpinan / Direksi Pusat",
+      role: Role.DIREKSI,
+      unitId: pusatId,
+      isActive: true,
+    },
+    create: {
+      username: "pimpinan",
+      passwordHash,
+      fullName: "Pimpinan / Direksi Pusat",
+      role: Role.DIREKSI,
+      unitId: pusatId,
+      isActive: true,
+    },
+  });
+
+  // 3. Seed Operational Accounts for all 16 Units
+  for (const unit of UNITS) {
+    const unitId = unitMap.get(unit.code)!;
+    const unitSlug = unit.code.toLowerCase();
+
+    for (const op of OPERATIONAL_ROLES) {
+      const username = `${op.prefix}_${unitSlug}`;
+      await prisma.user.upsert({
+        where: { username },
+        update: {
+          fullName: `${op.title} - ${unit.name}`,
+          role: op.role,
+          unitId,
+          isActive: true,
+        },
+        create: {
+          username,
+          passwordHash,
+          fullName: `${op.title} - ${unit.name}`,
+          role: op.role,
+          unitId,
+          isActive: true,
+        },
+      });
+    }
+  }
+
+  // 4. Seed CreditTypes
+  for (const ct of CREDIT_TYPES) {
+    await prisma.creditType.upsert({
+      where: { code: ct.code },
+      update: {
+        name: ct.name,
+        description: ct.description,
+        sortOrder: ct.sortOrder,
+        isActive: true,
+      },
+      create: {
+        code: ct.code,
+        name: ct.name,
+        description: ct.description,
+        sortOrder: ct.sortOrder,
+        isActive: true,
+      },
+    });
+  }
+
+  // 5. Seed CreditStatuses
+  for (const cs of CREDIT_STATUSES) {
+    await prisma.creditStatus.upsert({
+      where: { code: cs.code },
+      update: {
+        name: cs.name,
+        stage: cs.stage,
+        allowedRole: cs.allowedRole,
+        badgeColor: cs.badgeColor,
+        isFinal: cs.isFinal,
+        sortOrder: cs.sortOrder,
+        isActive: true,
+      },
+      create: {
+        code: cs.code,
+        name: cs.name,
+        stage: cs.stage,
+        allowedRole: cs.allowedRole,
+        badgeColor: cs.badgeColor,
+        isFinal: cs.isFinal,
+        sortOrder: cs.sortOrder,
+        isActive: true,
+      },
+    });
+  }
+
+  console.log("Seeding selesai! Default password seluruh akun: 12345678");
+  console.log("Contoh username per role:");
+  console.log("  SUPER_ADMIN        : admin");
+  console.log("  DIREKSI (Pusat)    : pimpinan, direksi_pusat");
+  for (const op of OPERATIONAL_ROLES) {
+    console.log(`  ${op.role.padEnd(18)} : ${op.prefix}_pusat, ${op.prefix}_kalikajar`);
+  }
+}
+
+main()
+  .catch((e) => {
+    console.error("Seed error:", e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
