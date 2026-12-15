@@ -55,6 +55,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - `DESIGN.md` dibuat dan seluruh UI (`/`, `/login`, `/dashboard`, `/dashboard/registrasi`, `/dashboard/tracking`, `/dashboard/riwayat`, `/dashboard/riwayat/[id]`) diselaraskan dengan mockup PT BPR Bank Wonosobo.
 - UI modern banking diperbarui: `Plus Jakarta Sans`, Tailwind v4 + Turbopack CSS loader, gradient header, kartu border/shadow, ikon `lucide-react`, toast `sonner`, grafik `recharts`, helper `cn()` (`clsx` + `tailwind-merge`), serta `next.config.ts` dikonfigurasi untuk Next.js 16 tanpa `agentRules` unsupported.
 - Verifikasi `npx tsc --noEmit` dan `npm run build` lulus; warning tersisa hanya deprecation `middleware` Next.js 16.
+- `README.md` korporat bahasa Indonesia dibuat lengkap mencakup ringkasan proyek, fitur utama, alur 3 tahap & 13 role, struktur folder, panduan instalasi lokal, daftar akun seeding, panduan deploy standalone, serta indeks dokumentasi.
 
 ---
 
