@@ -56,6 +56,10 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - UI modern banking diperbarui: `Plus Jakarta Sans`, Tailwind v4 + Turbopack CSS loader, gradient header, kartu border/shadow, ikon `lucide-react`, toast `sonner`, grafik `recharts`, helper `cn()` (`clsx` + `tailwind-merge`), serta `next.config.ts` dikonfigurasi untuk Next.js 16 tanpa `agentRules` unsupported.
 - Verifikasi `npx tsc --noEmit` dan `npm run build` lulus; warning tersisa hanya deprecation `middleware` Next.js 16.
 - `README.md` korporat bahasa Indonesia dibuat lengkap mencakup ringkasan proyek, fitur utama, alur 3 tahap & 13 role, struktur folder, panduan instalasi lokal, daftar akun seeding, panduan deploy standalone, serta indeks dokumentasi.
+- MySQL `tracking_kredit_bw` tervalidasi, sinkron dengan Prisma schema, dan `prisma/seed.ts` dijalankan idempotent.
+- `prisma/seed-dummy.ts` ditambahkan: 24 pengajuan demo lintas 16 unit, 6 selesai, 6 bottleneck, 6 normal, 3 kasus SLIK/revisi, 3 ditolak, histori kronologis, dan dokumen dummy. Prefix data demo: `DEMO-`.
+- `scripts/e2e-test.ts` ditambahkan sebagai integrity suite: validasi akun/password, 16 unit, master data, 24 dummy, histori, dokumen, fixture isolasi cabang, dan CRUD CreditType.
+- Hasil E2E: lulus (`units: 16`, `dummyApplications: 24`). Contoh nomor demo: `DEMO-001/PUSAT/600557/12/2026`, `DEMO-002/KALIKAJAR/600557/12/2026`, `DEMO-003/KERTEK/600557/12/2026`, `DEMO-004/SAPURAN/600557/12/2026`, `DEMO-005/KEPIL/600557/12/2026`, `DEMO-006/KALIWIRO/600557/12/2026`.
 
 ---
 

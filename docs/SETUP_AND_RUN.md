@@ -45,6 +45,8 @@ npx prisma migrate dev --name init
 # Jika shadow database MySQL gagal, gunakan:
 npx prisma db push --skip-generate
 npx tsx prisma/seed.ts
+npx tsx prisma/seed-dummy.ts
+npx tsx scripts/e2e-test.ts
 
 Database lokal berhasil diuji dengan `npx prisma db push --skip-generate` saat MySQL XAMPP aktif.
 ```
@@ -75,6 +77,17 @@ Semua akun hasil seeder menggunakan password default: **`12345678`**
 | `direksi_pusat` | `DIREKSI` | Kantor Pusat |
 | `kasubbag_pelayanan_pusat` | `KASUBBAG_PELAYANAN` | Kantor Pusat |
 | `cs_kalikajar` | `CUSTOMER_SERVICE` | Cabang Kalikajar |
+
+### Data Demo & E2E
+
+Seeder dummy idempotent mengisi 24 pengajuan lintas 16 unit:
+
+```bash
+npx tsx prisma/seed-dummy.ts
+npx tsx scripts/e2e-test.ts
+```
+
+Contoh nomor: `DEMO-001/PUSAT/600557/12/2026`, `DEMO-002/KALIKAJAR/600557/12/2026`, `DEMO-003/KERTEK/600557/12/2026`. Data demo memakai prefix `DEMO-` dan aman dihapus/dibuat ulang oleh seeder.
 
 *(Pola username cabang lain: `{prefix}_{kode_unit_lowercase}`, contoh: `marketing_kertek`, `cs_sapuran`, dll.)*
 

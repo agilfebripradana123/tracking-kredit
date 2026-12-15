@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "seed:dummy": "tsx prisma/seed-dummy.ts",
+    "test:e2e": "tsx scripts/e2e-test.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
