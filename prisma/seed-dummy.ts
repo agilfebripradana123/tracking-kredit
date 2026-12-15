@@ -2,7 +2,7 @@ import { PrismaClient, Role } from "@prisma/client";
 
 const prisma = new PrismaClient();
 const DEMO_PREFIX = "DEMO-";
-const units = ["PUSAT", "KALIKAJAR", "KERTEK", "SAPURAN", "KEPIL", "KALIWIRO", "WADASLINTANG", "LEKSONO", "SUKOHARJO", "SELOMERTO", "MOJOTENGAH", "GARUNG", "KEJAJAR", "WATUMALANG", "WONOSOBO_KOTA", "KALIBAWANG"];
+const units = ["PUSAT", "WONOSOBO", "MOJOTENGAH", "KALIKAJAR", "KEJAJAR", "LEKSONO", "GARUNG", "KALIWIRO", "KERTEK", "SAPURAN", "SELOMERTO", "WADASLINTANG", "WATUMALANG", "SUKOHARJO", "KEPIL", "KALIBAWANG"];
 const roleFor: Record<string, Role> = {
   REGISTRASI_BARU: Role.CUSTOMER_SERVICE, PERMINTAAN_SLIK: Role.MARKETING, SLIK_BERMASALAH: Role.MARKETING,
   VERIFIKASI_KABAG_KREDIT: Role.KABAG_KREDIT, MULAI_ANALISA: Role.KASUBBAG_ANALIS, PROSES_ANALISA: Role.STAFF_ANALIS,
@@ -28,7 +28,7 @@ async function main() {
   const users = await prisma.user.findMany({ where: { unitId: { in: unitRows.map((u) => u.id) } }, include: { unit: true } });
   const status = new Map(statusRows.map((s) => [s.code, s]));
   const unit = new Map(unitRows.map((u) => [u.code, u]));
-  const user = (u: string, role: Role) => users.find((x) => x.unit.code === u && x.role === role) ?? users.find((x) => x.unit.code === "PUSAT" && x.role === role)!;
+  const user = (u: string, role: Role) => users.find((x) => x.unit.code === u && x.role === role) ?? users.find((x) => x.unit.code === "PUSAT" && x.role === role) ?? users.find((x) => x.role === role) ?? users[0];
   await prisma.creditDocument.deleteMany({ where: { fileName: { startsWith: DEMO_PREFIX } } });
   await prisma.creditHistory.deleteMany({ where: { application: { registrationNumber: { startsWith: DEMO_PREFIX } } } });
   await prisma.creditApplication.deleteMany({ where: { registrationNumber: { startsWith: DEMO_PREFIX } } });

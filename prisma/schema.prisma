@@ -24,8 +24,9 @@ enum Role {
 }
 
 model Unit {
-  id           String   @id @default(cuid())
-  code         String   @unique @db.VarChar(32)
+  id             String   @id @default(cuid())
+  unitCodeNumber String?  @db.VarChar(8)
+  code           String   @unique @db.VarChar(32)
   name         String   @db.VarChar(100)
   bankCode     String   @default("600557") @db.VarChar(16)
   isHeadOffice Boolean  @default(false)

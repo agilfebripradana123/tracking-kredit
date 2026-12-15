@@ -57,26 +57,59 @@ npm run dev
 ```
 Aplikasi berjalan di `http://localhost:3000`.
 
-### Daftar Akun Default (Testing)
+### Daftar Akun Default & 16 Unit Kerja Resmi
 Semua akun hasil seeder menggunakan password default: **`12345678`**
 
-| Username | Role | Unit |
+#### 16 Unit Kerja Resmi (Kode Bank `600557`)
+| Kode Unit | Kode Nama | Nama Unit |
 | :--- | :--- | :--- |
-| `admin` | `SUPER_ADMIN` | Kantor Pusat |
-| `pimpinan` | `DIREKSI` | Kantor Pusat |
-| `cs_pusat` | `CUSTOMER_SERVICE` | Kantor Pusat |
-| `marketing_pusat` | `MARKETING` | Kantor Pusat |
-| `kabag_kredit_pusat` | `KABAG_KREDIT` | Kantor Pusat |
-| `kasubbag_analis_pusat` | `KASUBBAG_ANALIS` | Kantor Pusat |
-| `analis_pusat` | `STAFF_ANALIS` | Kantor Pusat |
-| `pe_kepatuhan_pusat` | `PE_KEPATUHAN` | Kantor Pusat |
-| `admin_jaminan_pusat` | `ADMIN_JAMINAN` | Kantor Pusat |
-| `admin_legal_pusat` | `ADMIN_LEGAL` | Kantor Pusat |
-| `admin_kredit_pusat` | `ADMIN_KREDIT` | Kantor Pusat |
-| `kabag_legal_pusat` | `KABAG_LEGAL` | Kantor Pusat |
-| `direksi_pusat` | `DIREKSI` | Kantor Pusat |
-| `kasubbag_pelayanan_pusat` | `KASUBBAG_PELAYANAN` | Kantor Pusat |
-| `cs_kalikajar` | `CUSTOMER_SERVICE` | Cabang Kalikajar |
+| `01` | `PUSAT` | Kantor Pusat |
+| `02` | `WONOSOBO` | Cabang Wonosobo |
+| `03` | `MOJOTENGAH` | Cabang Mojotengah |
+| `04` | `KALIKAJAR` | Cabang Kalikajar |
+| `05` | `KEJAJAR` | Cabang Kejajar |
+| `06` | `LEKSONO` | Cabang Leksono |
+| `07` | `GARUNG` | Cabang Garung |
+| `08` | `KALIWIRO` | Cabang Kaliwiro |
+| `09` | `KERTEK` | Cabang Kertek |
+| `10` | `SAPURAN` | Cabang Sapuran |
+| `11` | `SELOMERTO` | Cabang Selomerto |
+| `12` | `WADASLINTANG` | Cabang Wadaslintang |
+| `17` | `WATUMALANG` | Cabang Watumalang |
+| `18` | `SUKOHARJO` | Cabang Sukoharjo |
+| `19` | `KEPIL` | Cabang Kepil |
+| `20` | `KALIBAWANG` | Cabang Kalibawang |
+
+#### 27 Akun User Resmi
+| Username | Nama Jabatan | Unit Kerja | Role Sistem |
+| :--- | :--- | :--- | :--- |
+| `cs_pusat` | CS PUSAT | `01 - PUSAT` | `CUSTOMER_SERVICE` |
+| `cs_wonosobo` | CS WONOSOBO | `02 - WONOSOBO` | `CUSTOMER_SERVICE` |
+| `cs_mojotengah` | CS MOJOTENGAH | `03 - MOJOTENGAH` | `CUSTOMER_SERVICE` |
+| `cs_kalikajar` | CS KALIKAJAR | `04 - KALIKAJAR` | `CUSTOMER_SERVICE` |
+| `cs_kejajar` | CS KEJAJAR | `05 - KEJAJAR` | `CUSTOMER_SERVICE` |
+| `cs_leksono` | CS LEKSONO | `06 - LEKSONO` | `CUSTOMER_SERVICE` |
+| `cs_garung` | CS GARUNG | `07 - GARUNG` | `CUSTOMER_SERVICE` |
+| `cs_kaliwiro` | CS KALIWIRO | `08 - KALIWIRO` | `CUSTOMER_SERVICE` |
+| `cs_kertek` | CS KERTEK | `09 - KERTEK` | `CUSTOMER_SERVICE` |
+| `cs_sapuran` | CS SAPURAN | `10 - SAPURAN` | `CUSTOMER_SERVICE` |
+| `cs_selomerto` | CS SELOMERTO | `11 - SELOMERTO` | `CUSTOMER_SERVICE` |
+| `cs_wadaslintang` | CS WADASLINTANG | `12 - WADASLINTANG` | `CUSTOMER_SERVICE` |
+| `cs_watumalang` | CS WATUMALANG | `17 - WATUMALANG` | `CUSTOMER_SERVICE` |
+| `cs_sukoharjo` | CS SUKOHARJO | `18 - SUKOHARJO` | `CUSTOMER_SERVICE` |
+| `cs_kepil` | CS KEPIL | `19 - KEPIL` | `CUSTOMER_SERVICE` |
+| `cs_kalibawang` | CS KALIBAWANG | `20 - KALIBAWANG` | `CUSTOMER_SERVICE` |
+| `kasubbag_analis` | KASUBBAG ANALIS | `01 - PUSAT` | `KASUBBAG_ANALIS` |
+| `staff_analis_1` | STAFF ANALIS 1 | `01 - PUSAT` | `STAFF_ANALIS` |
+| `staff_analis_2` | STAFF ANALIS 2 | `01 - PUSAT` | `STAFF_ANALIS` |
+| `staff_analis_3` | STAFF ANALIS 3 | `01 - PUSAT` | `STAFF_ANALIS` |
+| `pe_kepatuhan` | PE KEPATUHAN | `01 - PUSAT` | `PE_KEPATUHAN` |
+| `kasubbag_legal_adm` | KASUBBAG LEGAL DAN ADM | `01 - PUSAT` | `KABAG_LEGAL` |
+| `staff_jaminan` | STAFF JAMINAN | `01 - PUSAT` | `ADMIN_JAMINAN` |
+| `staff_berkas_kredit` | STAFF BERKAS KREDIT | `01 - PUSAT` | `ADMIN_KREDIT` |
+| `staff_legal` | STAFF LEGAL | `01 - PUSAT` | `ADMIN_LEGAL` |
+| `kadiv_operasional` | KEPALA DIVISI OPERASIONAL | `01 - PUSAT` | `DIREKSI` |
+| `admin` | ADMINISTRATOR | `01 - PUSAT` | `SUPER_ADMIN` |
 
 ### Data Demo & E2E
 

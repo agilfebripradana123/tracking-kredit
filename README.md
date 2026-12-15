@@ -125,20 +125,18 @@ Seluruh akun hasil seeding menggunakan password default: **`12345678`**. Gunakan
 
 | Role | Contoh Username | Unit |
 | :--- | :--- | :--- |
-| `SUPER_ADMIN` | `admin` | Kantor Pusat |
-| `DIREKSI` | `pimpinan` | Kantor Pusat |
-| `CUSTOMER_SERVICE` | `cs_pusat` | Kantor Pusat |
-| `MARKETING` | `marketing_pusat` | Kantor Pusat |
-| `KABAG_KREDIT` | `kabag_kredit_pusat` | Kantor Pusat |
-| `KASUBBAG_ANALIS` | `kasubbag_analis_pusat` | Kantor Pusat |
-| `STAFF_ANALIS` | `staff_analis_pusat` | Kantor Pusat |
-| `PE_KEPATUHAN` | `pe_kepatuhan_pusat` | Kantor Pusat |
-| `ADMIN_JAMINAN` | `admin_jaminan_pusat` | Kantor Pusat |
-| `ADMIN_LEGAL` | `admin_legal_pusat` | Kantor Pusat |
-| `ADMIN_KREDIT` | `admin_kredit_pusat` | Kantor Pusat |
-| `KABAG_LEGAL` | `kabag_legal_pusat` | Kantor Pusat |
-| `KASUBBAG_PELAYANAN` | `kasubbag_pelayanan_pusat` | Kantor Pusat |
-| Akun Cabang (contoh) | `cs_kalikajar` | Kantor Cabang Kalikajar |
+| `SUPER_ADMIN` | `admin` | `01 - PUSAT` |
+| `DIREKSI` | `kadiv_operasional` | `01 - PUSAT` |
+| `CUSTOMER_SERVICE` | `cs_pusat`, `cs_wonosobo`, `cs_kalikajar`, ..., `cs_kalibawang` | `01`–`20` |
+| `KASUBBAG_ANALIS` | `kasubbag_analis` | `01 - PUSAT` |
+| `STAFF_ANALIS` | `staff_analis_1`, `staff_analis_2`, `staff_analis_3` | `01 - PUSAT` |
+| `PE_KEPATUHAN` | `pe_kepatuhan` | `01 - PUSAT` |
+| `KABAG_LEGAL` | `kasubbag_legal_adm` | `01 - PUSAT` |
+| `ADMIN_JAMINAN` | `staff_jaminan` | `01 - PUSAT` |
+| `ADMIN_KREDIT` | `staff_berkas_kredit` | `01 - PUSAT` |
+| `ADMIN_LEGAL` | `staff_legal` | `01 - PUSAT` |
+
+*(Daftar lengkap 16 Unit Kerja kode `01`–`20` dan seluruh 27 Akun User Resmi tersedia di [docs/SETUP_AND_RUN.md](./docs/SETUP_AND_RUN.md).)*
 
 ---
 

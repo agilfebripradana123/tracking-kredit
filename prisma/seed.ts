@@ -4,22 +4,22 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 const UNITS = [
-  { code: "PUSAT", name: "Kantor Pusat", isHeadOffice: true },
-  { code: "KALIKAJAR", name: "Cabang Kalikajar", isHeadOffice: false },
-  { code: "KERTEK", name: "Cabang Kertek", isHeadOffice: false },
-  { code: "SAPURAN", name: "Cabang Sapuran", isHeadOffice: false },
-  { code: "KEPIL", name: "Cabang Kepil", isHeadOffice: false },
-  { code: "KALIWIRO", name: "Cabang Kaliwiro", isHeadOffice: false },
-  { code: "WADASLINTANG", name: "Cabang Wadaslintang", isHeadOffice: false },
-  { code: "LEKSONO", name: "Cabang Leksono", isHeadOffice: false },
-  { code: "SUKOHARJO", name: "Cabang Sukoharjo", isHeadOffice: false },
-  { code: "SELOMERTO", name: "Cabang Selomerto", isHeadOffice: false },
-  { code: "MOJOTENGAH", name: "Cabang Mojotengah", isHeadOffice: false },
-  { code: "GARUNG", name: "Cabang Garung", isHeadOffice: false },
-  { code: "KEJAJAR", name: "Cabang Kejajar", isHeadOffice: false },
-  { code: "WATUMALANG", name: "Cabang Watumalang", isHeadOffice: false },
-  { code: "WONOSOBO_KOTA", name: "Cabang Wonosobo Kota", isHeadOffice: false },
-  { code: "KALIBAWANG", name: "Cabang Kalibawang", isHeadOffice: false },
+  { unitCodeNumber: "01", code: "PUSAT", name: "Kantor Pusat", isHeadOffice: true },
+  { unitCodeNumber: "02", code: "WONOSOBO", name: "Cabang Wonosobo", isHeadOffice: false },
+  { unitCodeNumber: "03", code: "MOJOTENGAH", name: "Cabang Mojotengah", isHeadOffice: false },
+  { unitCodeNumber: "04", code: "KALIKAJAR", name: "Cabang Kalikajar", isHeadOffice: false },
+  { unitCodeNumber: "05", code: "KEJAJAR", name: "Cabang Kejajar", isHeadOffice: false },
+  { unitCodeNumber: "06", code: "LEKSONO", name: "Cabang Leksono", isHeadOffice: false },
+  { unitCodeNumber: "07", code: "GARUNG", name: "Cabang Garung", isHeadOffice: false },
+  { unitCodeNumber: "08", code: "KALIWIRO", name: "Cabang Kaliwiro", isHeadOffice: false },
+  { unitCodeNumber: "09", code: "KERTEK", name: "Cabang Kertek", isHeadOffice: false },
+  { unitCodeNumber: "10", code: "SAPURAN", name: "Cabang Sapuran", isHeadOffice: false },
+  { unitCodeNumber: "11", code: "SELOMERTO", name: "Cabang Selomerto", isHeadOffice: false },
+  { unitCodeNumber: "12", code: "WADASLINTANG", name: "Cabang Wadaslintang", isHeadOffice: false },
+  { unitCodeNumber: "17", code: "WATUMALANG", name: "Cabang Watumalang", isHeadOffice: false },
+  { unitCodeNumber: "18", code: "SUKOHARJO", name: "Cabang Sukoharjo", isHeadOffice: false },
+  { unitCodeNumber: "19", code: "KEPIL", name: "Cabang Kepil", isHeadOffice: false },
+  { unitCodeNumber: "20", code: "KALIBAWANG", name: "Cabang Kalibawang", isHeadOffice: false },
 ] as const;
 
 const OPERATIONAL_ROLES: Array<{
@@ -318,12 +318,14 @@ async function main() {
     const upserted = await prisma.unit.upsert({
       where: { code: unit.code },
       update: {
+        unitCodeNumber: unit.unitCodeNumber,
         name: unit.name,
         bankCode: "600557",
         isHeadOffice: unit.isHeadOffice,
         isActive: true,
       },
       create: {
+        unitCodeNumber: unit.unitCodeNumber,
         code: unit.code,
         name: unit.name,
         bankCode: "600557",
@@ -336,68 +338,33 @@ async function main() {
 
   const pusatId = unitMap.get("PUSAT")!;
 
-  // 2. Seed Core Head Office Accounts
-  await prisma.user.upsert({
-    where: { username: "admin" },
-    update: {
-      fullName: "Super Administrator",
-      role: Role.SUPER_ADMIN,
-      unitId: pusatId,
-      isActive: true,
-    },
-    create: {
-      username: "admin",
-      passwordHash,
-      fullName: "Super Administrator",
-      role: Role.SUPER_ADMIN,
-      unitId: pusatId,
-      isActive: true,
-    },
-  });
+  const OFFICIAL_USERS: Array<{ username: string; fullName: string; role: Role; unitCode: string }> = [
+    ...UNITS.map((u) => ({
+      username: `cs_${u.code.toLowerCase()}`,
+      fullName: `CS ${u.code}`,
+      role: Role.CUSTOMER_SERVICE,
+      unitCode: u.code,
+    })),
+    { username: "kasubbag_analis", fullName: "KASUBBAG ANALIS", role: Role.KASUBBAG_ANALIS, unitCode: "PUSAT" },
+    { username: "staff_analis_1", fullName: "STAFF ANALIS 1", role: Role.STAFF_ANALIS, unitCode: "PUSAT" },
+    { username: "staff_analis_2", fullName: "STAFF ANALIS 2", role: Role.STAFF_ANALIS, unitCode: "PUSAT" },
+    { username: "staff_analis_3", fullName: "STAFF ANALIS 3", role: Role.STAFF_ANALIS, unitCode: "PUSAT" },
+    { username: "pe_kepatuhan", fullName: "PE KEPATUHAN", role: Role.PE_KEPATUHAN, unitCode: "PUSAT" },
+    { username: "kasubbag_legal_adm", fullName: "KASUBBAG LEGAL DAN ADM", role: Role.KABAG_LEGAL, unitCode: "PUSAT" },
+    { username: "staff_jaminan", fullName: "STAFF JAMINAN", role: Role.ADMIN_JAMINAN, unitCode: "PUSAT" },
+    { username: "staff_berkas_kredit", fullName: "STAFF BERKAS KREDIT", role: Role.ADMIN_KREDIT, unitCode: "PUSAT" },
+    { username: "staff_legal", fullName: "STAFF LEGAL", role: Role.ADMIN_LEGAL, unitCode: "PUSAT" },
+    { username: "kadiv_operasional", fullName: "KEPALA DIVISI OPERASIONAL", role: Role.DIREKSI, unitCode: "PUSAT" },
+    { username: "admin", fullName: "ADMINISTRATOR", role: Role.SUPER_ADMIN, unitCode: "PUSAT" },
+  ];
 
-  await prisma.user.upsert({
-    where: { username: "pimpinan" },
-    update: {
-      fullName: "Pimpinan / Direksi Pusat",
-      role: Role.DIREKSI,
-      unitId: pusatId,
-      isActive: true,
-    },
-    create: {
-      username: "pimpinan",
-      passwordHash,
-      fullName: "Pimpinan / Direksi Pusat",
-      role: Role.DIREKSI,
-      unitId: pusatId,
-      isActive: true,
-    },
-  });
-
-  // 3. Seed Operational Accounts for all 16 Units
-  for (const unit of UNITS) {
-    const unitId = unitMap.get(unit.code)!;
-    const unitSlug = unit.code.toLowerCase();
-
-    for (const op of OPERATIONAL_ROLES) {
-      const username = `${op.prefix}_${unitSlug}`;
-      await prisma.user.upsert({
-        where: { username },
-        update: {
-          fullName: `${op.title} - ${unit.name}`,
-          role: op.role,
-          unitId,
-          isActive: true,
-        },
-        create: {
-          username,
-          passwordHash,
-          fullName: `${op.title} - ${unit.name}`,
-          role: op.role,
-          unitId,
-          isActive: true,
-        },
-      });
-    }
+  for (const u of OFFICIAL_USERS) {
+    const unitId = unitMap.get(u.unitCode) ?? pusatId;
+    await prisma.user.upsert({
+      where: { username: u.username },
+      update: { fullName: u.fullName, role: u.role, unitId, isActive: true },
+      create: { username: u.username, passwordHash, fullName: u.fullName, role: u.role, unitId, isActive: true },
+    });
   }
 
   // 4. Seed CreditTypes
