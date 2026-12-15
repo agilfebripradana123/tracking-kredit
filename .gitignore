@@ -19,6 +19,10 @@
 
 # production
 /build
+/dist-deploy/
+
+# user uploads
+/public/uploads/berkas/
 
 # misc
 .DS_Store

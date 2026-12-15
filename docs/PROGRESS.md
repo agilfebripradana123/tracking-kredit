@@ -51,6 +51,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 ### Fase 8 — Build Standalone & Packaging
 - `npx tsc --noEmit` & `npm run build` lulus tanpa error.
 - `scripts/pack-deploy.ps1` untuk mengemas hasil build ke `dist-deploy/` tanpa folder `src/`.
+- Aturan wajib Git commit & push (`AGENT.md`) dan ignore `/dist-deploy/` & `/public/uploads/berkas/` (`.gitignore`).
 
 ---
 
