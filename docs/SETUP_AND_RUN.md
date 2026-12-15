@@ -111,6 +111,12 @@ Semua akun hasil seeder menggunakan password default: **`12345678`**
 | `kadiv_operasional` | KEPALA DIVISI OPERASIONAL | `01 - PUSAT` | `DIREKSI` |
 | `admin` | ADMINISTRATOR | `01 - PUSAT` | `SUPER_ADMIN` |
 
+#### Akun Tambahan / Legacy di Database (Total 205 Akun)
+Selain 27 akun resmi di atas, database juga memiliki akun operasional per cabang dari seed sebelumnya (password default sama: **`12345678`**):
+- `pimpinan` (`DIREKSI`, `01 - PUSAT`)
+- Pola `{prefix}_{kode_unit_lowercase}` untuk 16 unit (`pusat`, `wonosobo_kota`, `mojotengah`, `kalikajar`, `kejajar`, `leksono`, `garung`, `kaliwiro`, `kertek`, `sapuran`, `selomerto`, `wadaslintang`, `watumalang`, `sukoharjo`, `kepil`, `kalibawang`) dengan prefix:
+  - `cs_`, `marketing_`, `kabag_kredit_`, `kasubbag_analis_`, `analis_`, `pe_kepatuhan_`, `admin_jaminan_`, `admin_legal_`, `admin_kredit_`, `kabag_legal_`, `direksi_`, `kasubbag_pelayanan_`
+
 ### Data Demo & E2E
 
 Seeder dummy idempotent mengisi 24 pengajuan lintas 16 unit:
@@ -121,8 +127,6 @@ npx tsx scripts/e2e-test.ts
 ```
 
 Contoh nomor: `DEMO-001/PUSAT/600557/12/2026`, `DEMO-002/KALIKAJAR/600557/12/2026`, `DEMO-003/KERTEK/600557/12/2026`. Data demo memakai prefix `DEMO-` dan aman dihapus/dibuat ulang oleh seeder.
-
-*(Pola username cabang lain: `{prefix}_{kode_unit_lowercase}`, contoh: `marketing_kertek`, `cs_sapuran`, dll.)*
 
 ---
 
