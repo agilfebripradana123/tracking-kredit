@@ -27,7 +27,17 @@ Sistem desain ini mengacu pada wireframe/mockup resmi **Tracking Kredit — PT B
 
 ---
 
-## 3. Struktur Layout & Halaman
+## 3. Modernisasi Visual
+
+Implementasi modern menggunakan `Plus Jakarta Sans`, Tailwind CSS v4 melalui `@import "tailwindcss"` + Turbopack CSS loader, kartu putih ber-border lembut, header gradient korporat, ikon `lucide-react`, toast `sonner`, grafik `recharts`, dan helper `cn()` dari `src/lib/utils.ts`. Kanvas aplikasi memakai `#F8FAFC`; fokus, hover, dan loading state memakai transisi halus.
+
+- Tailwind CSS v4 memakai `@import "tailwindcss"` dan PostCSS plugin `@tailwindcss/postcss`.
+- Font utama: `Plus Jakarta Sans` dari `next/font/google`.
+- Gunakan kartu putih `border-slate-200/80 shadow-sm rounded-2xl`, kanvas `#F8FAFC`, dan header gradien `from-[#0B5394] via-[#0D47A1] to-[#1565C0]`.
+- Gunakan `lucide-react` untuk ikon, `sonner` untuk toast, `recharts` untuk grafik, dan helper `cn()` dari `src/lib/utils.ts` untuk penggabungan class.
+- Interaksi tombol memakai `transition-all duration-200`, fokus input memakai ring biru, dan status aktif memakai indikator hijau beranimasi pada linimasa.
+
+## 4. Struktur Layout & Halaman
 
 ### 3.1 Halaman Lacak Publik (`/`)
 - **Header Kiri**: Logo & teks **TRACKING KREDIT** *by PT BPR BANK WONOSOBO (PERSERODA)*.
