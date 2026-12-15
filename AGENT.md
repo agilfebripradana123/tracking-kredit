@@ -6,7 +6,7 @@ Dokumen ini adalah kontrak teknis wajib bagi AI coding agent dalam membangun apl
 
 ## 0. Protokol Konteks & Dokumentasi Wajib
 
-- **Wajib Baca Sebelum Eksekusi**: Setiap kali menerima prompt baru atau memulai sesi baru, agent **WAJIB** membaca `PRD.md`, `AGENT.md`, `docs/PROGRESS.md`, dan `docs/SETUP_AND_RUN.md` terlebih dahulu sebelum menulis atau mengubah kode apa pun agar seluruh keputusan tetap konsisten dan terarah.
+- **Wajib Baca Sebelum Eksekusi**: Setiap kali menerima prompt baru atau memulai sesi baru, agent **WAJIB** membaca `PRD.md`, `AGENT.md`, `DESIGN.md`, `docs/PROGRESS.md`, dan `docs/SETUP_AND_RUN.md` terlebih dahulu sebelum menulis atau mengubah kode apa pun agar seluruh keputusan tetap konsisten dan terarah.
 - **Wajib Update Progress Setelah Eksekusi**: Setiap kali selesai mengerjakan fitur, memperbaiki bug, atau menyelesaikan suatu fase, agent **WAJIB** memperbarui checklist, status terkini, dan ringkasan perubahan di `docs/PROGRESS.md` (serta `docs/SETUP_AND_RUN.md` jika ada perubahan env, dependency, atau perintah build/deploy) sebelum menutup respons.
 - **Wajib Git Commit & Push Setiap Selesai Sesi**: Setelah selesai mengerjakan task/perubahan dan memperbarui `docs/PROGRESS.md`, agent **WAJIB** menjalankan pengecekan (`git status`), melakukan `git add .`, membuat commit dengan pesan jelas mengikuti Conventional Commits (misal: `feat: ...`, `fix: ...`, `docs: ...`), dan melakukan `git push origin main` ke repository `https://github.com/agilfebripradana123/tracking-kredit.git` sebelum menutup respons.
 - File sensitif dan hasil build wajib tetap diabaikan Git: `.env`, `node_modules/`, `.next/`, `dist-deploy/`, serta file upload user di `public/uploads/berkas/`.

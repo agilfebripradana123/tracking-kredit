@@ -8,15 +8,18 @@ export default async function RegistrasiPage() {
   if (!user || (user.role !== "CUSTOMER_SERVICE" && user.role !== "SUPER_ADMIN")) {
     redirect("/dashboard");
   }
-  const creditTypes = await prisma.creditType.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: "asc" },
-  });
+  const [creditTypes, statuses] = await Promise.all([
+    prisma.creditType.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.creditStatus.findMany({ where: { isActive: true, code: "REGISTRASI_BARU" } }),
+  ]);
   return (
-    <div className="mx-auto max-w-3xl rounded-xl bg-white p-6 shadow-sm">
-      <h1 className="mb-1 text-2xl font-bold text-[#0D47A1]">Registrasi Pengajuan Kredit Baru</h1>
-      <p className="mb-6 text-sm text-slate-500">Nomor registrasi akan dibuat otomatis saat disimpan.</p>
-      <RegistrasiForm creditTypes={creditTypes} />
+    <div className="mx-auto max-w-4xl">
+      <h1 className="mb-5 text-center text-2xl font-extrabold uppercase tracking-wide text-[#0B5394]">
+        REGISTER KREDIT BARU
+      </h1>
+      <div className="rounded-2xl bg-[#D1D9E6] p-6 md:p-8">
+        <RegistrasiForm creditTypes={creditTypes} initialStatusName={statuses[0]?.name || "Registrasi Baru (CS)"} />
+      </div>
     </div>
   );
 }

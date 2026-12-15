@@ -2,11 +2,24 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function RegistrasiForm({ creditTypes }: { creditTypes: { id: string; name: string }[] }) {
+export function RegistrasiForm({
+  creditTypes,
+  initialStatusName,
+}: {
+  creditTypes: { id: string; name: string }[];
+  initialStatusName: string;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [files, setFiles] = useState<FileList | null>(null);
+  const nowLabel = new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date()) + " WIB";
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,52 +57,70 @@ export function RegistrasiForm({ creditTypes }: { creditTypes: { id: string; nam
     router.push(`/dashboard/registrasi/${data.id}/cetak-barcode`);
   }
 
+  const inputCls = "mt-1 w-full rounded-lg border-2 border-[#1E293B] bg-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#0B5394]";
+  const labelCls = "block text-xs font-extrabold uppercase text-[#0B5394]";
+
   return (
     <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
-      <label className="text-sm font-medium md:col-span-2">
-        Nama Debitur
-        <input name="debtorName" required className="mt-1 w-full rounded border px-3 py-2" />
+      <label className={`${labelCls} md:col-span-2`}>
+        NO. REGIS
+        <input readOnly value="AUTO-GENERATE SAAT SIMPAN" className={`${inputCls} font-mono text-slate-500`} />
       </label>
-      <label className="text-sm font-medium md:col-span-2">
-        Alamat
-        <textarea name="debtorAddress" required rows={2} className="mt-1 w-full rounded border px-3 py-2" />
+      <label className={`${labelCls} md:col-span-2`}>
+        NAMA
+        <input name="debtorName" required className={inputCls} />
       </label>
-      <label className="text-sm font-medium">
-        Plafon (Rp)
-        <input name="plafond" type="number" min={100000} required className="mt-1 w-full rounded border px-3 py-2" />
+      <label className={`${labelCls} md:col-span-2`}>
+        ALAMAT
+        <textarea name="debtorAddress" required rows={2} className={inputCls} />
       </label>
-      <label className="text-sm font-medium">
-        Jangka Waktu (Bulan)
-        <input name="tenorMonths" type="number" min={1} required className="mt-1 w-full rounded border px-3 py-2" />
+      <label className={labelCls}>
+        PLAFON (RP)
+        <input name="plafond" type="number" min={100000} required className={inputCls} />
       </label>
-      <label className="text-sm font-medium">
-        No. HP Debitur
-        <input name="debtorPhone" required className="mt-1 w-full rounded border px-3 py-2" />
+      <label className={labelCls}>
+        JANGKA WAKTU
+        <div className="mt-1 flex items-center gap-2">
+          <input name="tenorMonths" type="number" min={1} required className="w-full rounded-lg border-2 border-[#1E293B] bg-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#0B5394]" />
+          <span className="text-xs font-extrabold uppercase text-[#0B5394]">BULAN</span>
+        </div>
       </label>
-      <label className="text-sm font-medium">
-        No. HP Marketing
-        <input name="marketingPhone" required className="mt-1 w-full rounded border px-3 py-2" />
+      <label className={labelCls}>
+        NO. HP DEBITUR
+        <input name="debtorPhone" required className={inputCls} />
       </label>
-      <label className="text-sm font-medium md:col-span-2">
-        Jenis Kredit
-        <select name="creditTypeId" required className="mt-1 w-full rounded border px-3 py-2">
+      <label className={labelCls}>
+        NO. HP MARKETING
+        <input name="marketingPhone" required className={inputCls} />
+      </label>
+      <label className={labelCls}>
+        JENIS KREDIT
+        <select name="creditTypeId" required className={inputCls}>
           {creditTypes.map((ct) => (
             <option key={ct.id} value={ct.id}>{ct.name}</option>
           ))}
         </select>
       </label>
-      <label className="text-sm font-medium md:col-span-2">
-        Upload Berkas Kredit (PDF/JPG/PNG)
-        <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFiles(e.target.files)} className="mt-1 w-full rounded border px-3 py-2" />
+      <label className={labelCls}>
+        TANGGAL
+        <input readOnly value={nowLabel} className={`${inputCls} text-slate-600`} />
       </label>
-      <label className="text-sm font-medium md:col-span-2">
-        Catatan (Note)
-        <textarea name="note" rows={2} className="mt-1 w-full rounded border px-3 py-2" />
+      <label className={`${labelCls} md:col-span-2`}>
+        BERKAS KREDIT (PDF/JPG/PNG)
+        <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFiles(e.target.files)} className={inputCls} />
       </label>
-      {error && <p className="text-sm text-red-600 md:col-span-2">{error}</p>}
-      <div className="md:col-span-2">
-        <button disabled={pending} className="rounded bg-[#1565C0] px-6 py-2.5 font-semibold text-white disabled:opacity-50">
-          {pending ? "Menyimpan..." : "Simpan & Cetak Barcode"}
+      <label className={`${labelCls} md:col-span-2`}>
+        NOTE
+        <textarea name="note" rows={2} className={inputCls} />
+      </label>
+      <label className={`${labelCls} md:col-span-2`}>
+        STATUS
+        <input readOnly value={initialStatusName} className={`${inputCls} text-slate-600`} />
+      </label>
+      {error && <p className="text-sm font-semibold text-red-700 md:col-span-2">{error}</p>}
+      <div className="flex flex-wrap gap-3 pt-2 md:col-span-2">
+        <button disabled={pending} className="rounded-full bg-[#0B5394] px-8 py-2.5 text-sm font-extrabold uppercase text-white hover:bg-[#083B6B] disabled:opacity-50">
+          {pending ? "MENYIMPAN..." : "SIMPAN & CETAK BARCODE"}
         </button>
       </div>
     </form>
