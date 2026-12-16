@@ -76,6 +76,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Alur pasca-TTD Direksi ditambahkan hingga 31 status (`SIAP_CAIR`, `SELESAI_PENCAIRAN` untuk CS; `BERKAS_CAIR_DITERIMA`, `SELESAI_PENGECEKAN_BERKAS_CAIR` untuk PE Kepatuhan; `BERKAS_CAIR_DITERIMA_LEGAL`, `PENGARSIPAN` untuk Kasubbag Legal & Adm), label sidebar disesuaikan (`Register Masuk`, `Register Baru`, `Tracking Berkas Kredit`, `Riwayat Register Kredit`), dan tombol `INPUT NOTE` terpisah ditambahkan di halaman tracking.
 - Copy No. Register diperbaiki agar bekerja di HTTP non-HTTPS (fallback `textarea` + `execCommand` bila `navigator.clipboard`/`isSecureContext` tidak tersedia), memakai `stopPropagation` + `preventDefault`, ikon `Copy`/`Check` hijau `Tersalin` selama 2 detik, ukuran klik `min-32px`, dan ditambahkan juga di halaman cetak barcode.
 - Form registrasi disederhanakan mengikuti wireframe: preview nomor register, NAMA, ALAMAT, PLAFON rupiah, JANGKA WAKTU + BULAN, NO. HP, dua pilihan JENIS KREDIT/STATUS, TANGGAL otomatis, NOTE, serta tombol SIMPAN. Upload dan field marketing dihapus dari form awal. UX diperbaiki dengan placeholder, autocomplete, autofocus, hint input, validasi durasi, fokus ulang setelah simpan, dan notifikasi hasil simpan.
+- Komponen UI diseragamkan di 5 menu utama (`Register Masuk`, `Register Baru`, `Tracking Berkas Kredit`, `Riwayat Register Kredit`, `Master Data`) menggunakan `PageHeader`, `SectionCard`, `FilterToolbar`, `StatusBadge`, dan `FormPrimitives`.
 
 ---
 

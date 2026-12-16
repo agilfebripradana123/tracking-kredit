@@ -1,6 +1,8 @@
 import { AlertTriangle, CheckCircle2, Clock3, FileStack } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { getDashboardData } from "@/services/application.service";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SectionCard } from "@/components/ui/SectionCard";
 import { UnitChart } from "./unit-chart";
 import { DashboardTables } from "./dashboard-tables";
 
@@ -17,10 +19,10 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#0B5394]">Monitoring Pimpinan</h1>
-        <p className="text-sm text-slate-500">Ringkasan pengajuan kredit, distribusi unit, dan deteksi titik macet.</p>
-      </div>
+      <PageHeader
+        title={user.role === "CUSTOMER_SERVICE" ? "Dashboard" : "Register Masuk"}
+        description="Ringkasan pengajuan kredit, distribusi unit, dan deteksi titik macet."
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((c) => {
@@ -39,10 +41,10 @@ export default async function DashboardPage() {
         })}
       </div>
 
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+      <SectionCard>
         <h2 className="mb-4 text-base font-extrabold uppercase tracking-wide text-[#0B5394]">Distribusi Pengajuan per Unit</h2>
         <UnitChart data={data.units.map((u) => ({ code: u.code, count: u._count.applications }))} />
-      </section>
+      </SectionCard>
 
       <DashboardTables
         applications={data.applications.map((a) => ({ ...a, plafond: Number(a.plafond), lastActionAt: a.lastActionAt.toISOString() }))}

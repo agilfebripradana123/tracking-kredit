@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
 import { formatRupiah, formatWIB, getBadgeClass } from "@/lib/format";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SectionCard } from "@/components/ui/SectionCard";
+import { uiInputCls, uiLabelCls, uiPrimaryBtnCls, uiSecondaryBtnCls } from "@/components/ui/FormPrimitives";
 
 type Application = {
   id: string; registrationNumber: string; debtorName: string; debtorAddress: string;
@@ -58,23 +61,21 @@ export default function TrackingPage() {
     setNote("");
   }
 
-  const inputCls = "mt-1 w-full rounded-lg border-2 border-[#1E293B] bg-[#E2E8F0] px-3 py-2 text-sm outline-none";
-  const labelCls = "block text-xs font-extrabold uppercase text-[#0B5394]";
+  const inputCls = uiInputCls;
+  const labelCls = uiLabelCls;
 
   return (
     <div className="space-y-6">
-      <h1 className="text-center text-2xl font-extrabold uppercase tracking-wide text-[#0B5394]">
-        PELACAKAN KREDIT
-      </h1>
+      <PageHeader title="Tracking Berkas Kredit" description="Cari nomor registrasi untuk melihat timeline, berkas, dan memperbarui proses." />
       <form onSubmit={search} className="mx-auto flex max-w-2xl flex-col gap-2 sm:flex-row">
         <input
           autoFocus
           value={number}
           onChange={(e) => setNumber(e.target.value)}
           placeholder="Nomor Registrasi"
-          className="min-h-[44px] flex-1 rounded-xl border-2 border-[#1E293B] bg-[#E2E8F0] px-4 py-3 text-sm outline-none focus:border-[#0B5394]"
+          className={inputCls}
         />
-        <button className="min-h-[44px] w-full rounded-full bg-[#0B5394] px-6 py-2.5 font-bold uppercase text-white hover:bg-[#083B6B] sm:w-auto">
+        <button className={uiPrimaryBtnCls}>
           Lacak Kredit
         </button>
       </form>
@@ -82,7 +83,7 @@ export default function TrackingPage() {
       {message && <p className="text-center text-sm font-semibold text-emerald-700">{message}</p>}
       {app && (
         <div className="grid gap-6 lg:grid-cols-3">
-          <section className="rounded-2xl bg-[#D1D9E6] p-4 sm:p-6 lg:col-span-2">
+          <SectionCard className="lg:col-span-2">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-2 border-b border-slate-400 pb-3">
               <div>
                 <h2 className="text-lg font-extrabold text-[#0B5394]">{app.debtorName}</h2>
@@ -118,8 +119,8 @@ export default function TrackingPage() {
                 </li>
               ))}
             </ol>
-          </section>
-          <section className="rounded-2xl bg-[#D1D9E6] p-4 sm:p-6">
+          </SectionCard>
+          <SectionCard>
             <h2 className="mb-4 text-sm font-extrabold uppercase text-[#0B5394]">UPDATE PROSES / ACC</h2>
             <label className={labelCls}>
               STATUS
@@ -132,14 +133,14 @@ export default function TrackingPage() {
               <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={5} className={inputCls} />
             </label>
             <div className="mt-5 grid gap-2">
-              <button onClick={saveNoteOnly} className="min-h-[44px] w-full rounded-full border-2 border-[#0B5394] bg-white py-2.5 text-sm font-extrabold uppercase text-[#0B5394] hover:bg-blue-50">
+              <button onClick={saveNoteOnly} className={uiSecondaryBtnCls}>
                 INPUT NOTE
               </button>
-              <button onClick={save} className="min-h-[44px] w-full rounded-full bg-[#0B5394] py-2.5 text-sm font-extrabold uppercase text-white hover:bg-[#083B6B]">
+              <button onClick={save} className={uiPrimaryBtnCls}>
                 SIMPAN STATUS / SELESAI
               </button>
             </div>
-          </section>
+          </SectionCard>
         </div>
       )}
     </div>

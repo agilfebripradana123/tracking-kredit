@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { listApplications } from "@/services/application.service";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { RiwayatTable } from "./riwayat-table";
 
 export default async function RiwayatPage({ searchParams }: { searchParams: Promise<{ search?: string }> }) {
@@ -9,7 +10,7 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
   const rows = await listApplications(user, params.search);
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold uppercase tracking-wide text-[#0B5394]">RIWAYAT REGISTER KREDIT</h1>
+      <PageHeader title="Riwayat Register Kredit" description="Daftar seluruh register kredit dan buka linimasa prosesnya." />
       <RiwayatTable rows={rows.map((r) => ({ ...r, plafond: Number(r.plafond), createdAt: r.createdAt.toISOString() }))} />
     </div>
   );

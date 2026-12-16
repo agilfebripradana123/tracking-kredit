@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { uiInputCls, uiLabelCls, uiPrimaryBtnCls, uiReadonlyInputCls } from "@/components/ui/FormPrimitives";
 
 export function RegistrasiForm({
   creditTypes,
@@ -60,14 +61,14 @@ export function RegistrasiForm({
   }
 
   const rowCls = "grid grid-cols-1 gap-1.5 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-center sm:gap-5";
-  const labelCls = "text-xs font-extrabold uppercase tracking-wide text-[#0B5394] sm:pt-0";
-  const inputCls = "min-h-[46px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#0B5394] focus:ring-2 focus:ring-blue-100";
+  const labelCls = uiLabelCls;
+  const inputCls = uiInputCls;
 
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className={rowCls}>
         <span className={labelCls}>NO. REGIS</span>
-        <input readOnly value={nextRegistrationPreview} aria-label="Nomor registrasi berikutnya" className={`${inputCls} bg-slate-100 font-mono font-semibold text-slate-700`} />
+        <input readOnly value={nextRegistrationPreview} aria-label="Nomor registrasi berikutnya" className={`${uiReadonlyInputCls} font-mono font-semibold`} />
       </div>
 
       <label className={rowCls}>
@@ -134,7 +135,7 @@ export function RegistrasiForm({
 
       <div className={rowCls}>
         <span className={labelCls}>TANGGAL</span>
-        <input readOnly value={nowLabel} aria-label="Tanggal input otomatis" className={`${inputCls} bg-slate-100 text-slate-600`} />
+        <input readOnly value={nowLabel} aria-label="Tanggal input otomatis" className={uiReadonlyInputCls} />
       </div>
 
       <label className={rowCls}>
@@ -146,7 +147,7 @@ export function RegistrasiForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-5 pt-2">
         <div className="hidden sm:block" />
-        <button disabled={pending} className="min-h-[46px] w-full rounded-full bg-[#0B5394] px-10 py-2.5 text-sm font-extrabold uppercase text-white shadow-sm transition hover:bg-[#083B6B] disabled:opacity-50 sm:w-fit">
+        <button disabled={pending} className={`${uiPrimaryBtnCls} w-full sm:w-fit`}>
           {pending ? "MENYIMPAN..." : "SIMPAN & CETAK BARCODE"}
         </button>
       </div>
