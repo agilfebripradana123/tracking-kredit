@@ -73,6 +73,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Perbaikan bug mobile nav: drawer dirender via portal ke `document.body` (menghindari sticky/stacking context topbar), ditutup otomatis saat route berubah, tombol `Escape`, dan scroll body dikunci selama drawer terbuka.
 - Master `CreditType` diperbarui menjadi 8 produk resmi (`UMUM`, `KELOMPOK`, `PEGAWAI`, `PERANGKAT DESA`, `KKB`, `KRETAMAS`, `YARNEN`, `BERUMROH`), model baru `ApplicationCategory` dengan 5 kategori (`BARU`, `TOP UP`, `RESTRUKTURISASI`, `ADENDUM JAMINAN`, `ADENDUM JANGKA WAKTU`) ditampilkan di Data Master, registrasi, riwayat, tracking internal, dan tracking publik. Input berkas registrasi diganti dropzone dengan daftar file, ukuran, validasi format/10 MB, serta tombol hapus per file/reset.
 - Format nomor registrasi diperbarui menjadi `{SEQ}/600557/{UNIT}/{MM}/{YYYY}` dengan singkatan resmi 16 unit (`PST`, `WSB`, `MJT`, `KLKJ`, `KJJ`, `LKS`, `GRG`, `KLW`, `KRT`, `SPR`, `SLM`, `WDS`, `WTM`, `SKHJ`, `KPL`, `KLBW`).
+- Alur pasca-TTD Direksi ditambahkan hingga 31 status (`SIAP_CAIR`, `SELESAI_PENCAIRAN` untuk CS; `BERKAS_CAIR_DITERIMA`, `SELESAI_PENGECEKAN_BERKAS_CAIR` untuk PE Kepatuhan; `BERKAS_CAIR_DITERIMA_LEGAL`, `PENGARSIPAN` untuk Kasubbag Legal & Adm), label sidebar disesuaikan (`Register Masuk`, `Register Baru`, `Tracking Berkas Kredit`, `Riwayat Register Kredit`), dan tombol `INPUT NOTE` terpisah ditambahkan di halaman tracking.
 
 ---
 

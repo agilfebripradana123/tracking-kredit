@@ -44,6 +44,20 @@ export default function TrackingPage() {
     setNote("");
   }
 
+  async function saveNoteOnly() {
+    if (!app || !note.trim()) { setError("Isi catatan terlebih dahulu."); return; }
+    const res = await fetch(`/api/applications/${app.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "addNote", note }),
+    });
+    const data = await res.json();
+    if (!res.ok) { setError(data.error); return; }
+    setMessage("Catatan berhasil disimpan tanpa mengubah status.");
+    await search();
+    setNote("");
+  }
+
   const inputCls = "mt-1 w-full rounded-lg border-2 border-[#1E293B] bg-[#E2E8F0] px-3 py-2 text-sm outline-none";
   const labelCls = "block text-xs font-extrabold uppercase text-[#0B5394]";
 
@@ -117,9 +131,14 @@ export default function TrackingPage() {
               NOTE
               <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={5} className={inputCls} />
             </label>
-            <button onClick={save} className="mt-5 min-h-[44px] w-full rounded-full bg-[#0B5394] py-2.5 text-sm font-extrabold uppercase text-white hover:bg-[#083B6B]">
-              SIMPAN / SELESAI
-            </button>
+            <div className="mt-5 grid gap-2">
+              <button onClick={saveNoteOnly} className="min-h-[44px] w-full rounded-full border-2 border-[#0B5394] bg-white py-2.5 text-sm font-extrabold uppercase text-[#0B5394] hover:bg-blue-50">
+                INPUT NOTE
+              </button>
+              <button onClick={save} className="min-h-[44px] w-full rounded-full bg-[#0B5394] py-2.5 text-sm font-extrabold uppercase text-white hover:bg-[#083B6B]">
+                SIMPAN STATUS / SELESAI
+              </button>
+            </div>
           </section>
         </div>
       )}

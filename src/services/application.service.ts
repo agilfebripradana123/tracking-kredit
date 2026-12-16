@@ -88,6 +88,17 @@ export async function createApplication(user: SessionPayload, input: {
   });
 }
 
+export async function addApplicationNote(user: SessionPayload, applicationId: string, note: string) {
+  const cleanNote = note.trim();
+  if (!cleanNote) throw new Error("Catatan tidak boleh kosong.");
+  const application = await prisma.creditApplication.findFirst({ where: { id: applicationId, ...scope(user) } });
+  if (!application) throw new Error("Pengajuan tidak ditemukan atau di luar unit Anda.");
+  return prisma.$transaction(async (tx) => {
+    await tx.creditApplication.update({ where: { id: application.id }, data: { lastActionAt: new Date() } });
+    return tx.creditHistory.create({ data: { applicationId: application.id, statusId: application.currentStatusId, userId: user.userId, unitId: user.unitId, note: cleanNote } });
+  });
+}
+
 export async function updateApplicationStatus(user: SessionPayload, applicationId: string, statusId: string, note?: string) {
   const application = await prisma.creditApplication.findFirst({ where: { id: applicationId, ...scope(user) } });
   if (!application) throw new Error("Pengajuan tidak ditemukan atau di luar unit Anda.");
