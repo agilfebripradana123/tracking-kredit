@@ -69,8 +69,8 @@ export function RegistrasiForm({
     router.refresh();
   }
 
-  const rowCls = "grid grid-cols-1 items-center gap-1 sm:grid-cols-[160px_1fr] sm:gap-3";
-  const labelCls = "text-xs font-extrabold uppercase text-[#0B5394]";
+  const rowCls = "grid grid-cols-1 gap-1.5 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-center sm:gap-5";
+  const labelCls = "text-xs font-extrabold uppercase tracking-wide text-[#0B5394] sm:pt-0";
   const inputCls = "min-h-[46px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#0B5394] focus:ring-2 focus:ring-blue-100";
 
   return (
@@ -120,23 +120,26 @@ export function RegistrasiForm({
         <input name="phoneNumber" type="tel" inputMode="tel" autoComplete="tel" required placeholder="0812xxxxxxxx" className={inputCls} />
       </label>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <label className="block">
-          <span className={`${labelCls} mb-1.5 block`}>JENIS KREDIT *</span>
-          <select name="creditTypeId" required className={inputCls}>
-            {creditTypes.map((ct) => (
-              <option key={ct.id} value={ct.id}>{ct.name}</option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className={`${labelCls} mb-1.5 block`}>STATUS *</span>
-          <select name="applicationCategoryId" required className={inputCls}>
-            {applicationCategories.map((ac) => (
-              <option key={ac.id} value={ac.id}>{ac.name}</option>
-            ))}
-          </select>
-        </label>
+      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-start sm:gap-5">
+        <span className={`${labelCls} sm:pt-3`}>KREDIT &amp; STATUS *</span>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-[11px] font-bold uppercase text-slate-500">Jenis Kredit</span>
+            <select name="creditTypeId" required className={inputCls}>
+              {creditTypes.map((ct) => (
+                <option key={ct.id} value={ct.id}>{ct.name}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[11px] font-bold uppercase text-slate-500">Status</span>
+            <select name="applicationCategoryId" required className={inputCls}>
+              {applicationCategories.map((ac) => (
+                <option key={ac.id} value={ac.id}>{ac.name}</option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
 
       <div className={rowCls}>
@@ -159,8 +162,9 @@ export function RegistrasiForm({
 
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
 
-      <div className="pt-2">
-        <button disabled={pending} className="min-h-[46px] w-full rounded-full bg-[#0B5394] px-8 py-2.5 text-sm font-extrabold uppercase text-white shadow-sm transition hover:bg-[#083B6B] disabled:opacity-50 sm:w-auto">
+      <div className="grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-5 pt-2">
+        <div className="hidden sm:block" />
+        <button disabled={pending} className="min-h-[46px] w-full rounded-full bg-[#0B5394] px-10 py-2.5 text-sm font-extrabold uppercase text-white shadow-sm transition hover:bg-[#083B6B] disabled:opacity-50 sm:w-fit">
           {pending ? "MENYIMPAN..." : "SIMPAN"}
         </button>
       </div>
