@@ -66,6 +66,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Halaman publik `/` dirancang ulang agar lebih ramah pengguna dan tidak terasa seperti template: layout dua kolom, form pelacakan lebih jelas, hasil status dan linimasa lebih terstruktur, pesan error informatif, panduan pengguna, dan tampilan responsif tanpa dekorasi berlebihan.
 - Header/topbar pada halaman publik dan dashboard kini menggunakan logo resmi `public/logo.webp` melalui `next/image` (`priority`) menggantikan ikon generik.
 - Pemisahan seed produksi (`prisma/seed.ts`: 16 unit, 27 akun resmi, `CreditType`, `CreditStatus`) dari data transaksi dummy (`prisma/seed-dummy.ts`); database VPS `bpr-docker` di-push dan di-seed bersih tanpa data dummy.
+- Kredensial VPS (`IP` dan password DB) di `docs/SETUP_AND_RUN.md` disamarkan dengan placeholder `<PASSWORD_DB_VPS>` dan `<IP_VPS>`.
 
 ---
 

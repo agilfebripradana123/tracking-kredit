@@ -34,7 +34,7 @@ Buat file `.env` di root project:
 Production VPS memakai MySQL berikut:
 
 ```env
-DATABASE_URL="mysql://bpr-docker:dcsAaSsDd%233@51.79.175.186:3306/bpr-docker"
+DATABASE_URL="mysql://bpr-docker:<PASSWORD_DB_VPS>@<IP_VPS>:3306/bpr-docker"
 JWT_SECRET="ganti-dengan-secret-minimal-32-karakter-acak"
 NEXT_PUBLIC_APP_NAME="Tracking Kredit BPR Bank Wonosobo"
 ```
