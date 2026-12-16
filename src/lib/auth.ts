@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
@@ -39,7 +40,7 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
   }
 }
 
-export async function getCurrentUser(): Promise<SessionPayload | null> {
+export const getCurrentUser = cache(async (): Promise<SessionPayload | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
@@ -60,7 +61,7 @@ export async function getCurrentUser(): Promise<SessionPayload | null> {
     unitName: user.unit.name,
     isHeadOffice: user.unit.isHeadOffice,
   };
-}
+});
 
 export function canAccessAllUnits(user: Pick<SessionPayload, "role" | "isHeadOffice">) {
   return user.isHeadOffice || user.role === Role.SUPER_ADMIN || user.role === Role.DIREKSI;
