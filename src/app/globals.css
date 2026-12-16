@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme {
+  --color-primary: #0b5394;
+  --color-primary-dark: #083b6b;
+}
+
 :root { --background: #fff; --foreground: #0f172a; --primary: #0b5394; --panel: #d1d9e6; --input: #e2e8f0; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #f8fafc; color: var(--foreground); font-family: var(--font-jakarta), Inter, Arial, Helvetica, sans-serif; }

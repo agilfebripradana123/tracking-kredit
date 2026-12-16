@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { uiInputCls, uiPrimaryBtnCls } from "@/components/ui/FormPrimitives";
 
 export default function GantiPasswordPage() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -40,7 +41,7 @@ export default function GantiPasswordPage() {
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="mt-1 w-full rounded border px-3 py-2"
+            className={`mt-1 ${uiInputCls}`}
           />
         </label>
         <label className="block text-sm font-medium">
@@ -51,7 +52,7 @@ export default function GantiPasswordPage() {
             minLength={6}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="mt-1 w-full rounded border px-3 py-2"
+            className={`mt-1 ${uiInputCls}`}
           />
         </label>
         <label className="block text-sm font-medium">
@@ -62,7 +63,7 @@ export default function GantiPasswordPage() {
             minLength={6}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="mt-1 w-full rounded border px-3 py-2"
+            className={`mt-1 ${uiInputCls}`}
           />
         </label>
         {message && (
@@ -72,7 +73,7 @@ export default function GantiPasswordPage() {
         )}
         <button
           disabled={pending}
-          className="rounded bg-[#1565C0] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          className={uiPrimaryBtnCls}
         >
           {pending ? "Menyimpan..." : "Simpan Password Baru"}
         </button>
