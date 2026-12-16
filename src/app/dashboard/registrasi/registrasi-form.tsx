@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { uiInputCls, uiLabelCls, uiPrimaryBtnCls, uiReadonlyInputCls, uiSelectCls, uiTextareaCls } from "@/components/ui/FormPrimitives";
 
@@ -115,19 +116,25 @@ export function RegistrasiForm({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold uppercase text-slate-700">Jenis Kredit</span>
-            <select name="creditTypeId" required className={uiSelectCls}>
-              {creditTypes.map((ct) => (
-                <option key={ct.id} value={ct.id}>{ct.name}</option>
-              ))}
-            </select>
+            <div className="relative">
+              <select name="creditTypeId" required className={uiSelectCls}>
+                {creditTypes.map((ct) => (
+                  <option key={ct.id} value={ct.id}>{ct.name}</option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#0B5394]" />
+            </div>
           </label>
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold uppercase text-slate-700">Status</span>
-            <select name="applicationCategoryId" required className={uiSelectCls}>
-              {applicationCategories.map((ac) => (
-                <option key={ac.id} value={ac.id}>{ac.name}</option>
-              ))}
-            </select>
+            <div className="relative">
+              <select name="applicationCategoryId" required className={uiSelectCls}>
+                {applicationCategories.map((ac) => (
+                  <option key={ac.id} value={ac.id}>{ac.name}</option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#0B5394]" />
+            </div>
           </label>
         </div>
       </div>
