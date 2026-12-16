@@ -1,3 +1,4 @@
+import { FileSpreadsheet } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { listApplications } from "@/services/application.service";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -16,6 +17,7 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
         description="Daftar seluruh register kredit dan buka linimasa prosesnya."
         actions={
           <a href="/api/applications/export" download className={uiSuccessBtnCls}>
+            <FileSpreadsheet className="h-4 w-4 shrink-0" />
             Export Excel (.xlsx)
           </a>
         }
