@@ -1,18 +1,21 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FileDropzone, validateFiles } from "@/components/ui/FileDropzone";
 
 export function RegistrasiForm({
   creditTypes,
+  applicationCategories,
   initialStatusName,
 }: {
   creditTypes: { id: string; name: string }[];
+  applicationCategories: { id: string; name: string }[];
   initialStatusName: string;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [files, setFiles] = useState<FileList | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const nowLabel = new Intl.DateTimeFormat("id-ID", {
     day: "2-digit",
     month: "short",
@@ -23,6 +26,11 @@ export function RegistrasiForm({
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const fileError = validateFiles(files);
+    if (fileError) {
+      setError(fileError);
+      return;
+    }
     setPending(true);
     setError("");
     const fd = new FormData(e.currentTarget);
@@ -37,6 +45,7 @@ export function RegistrasiForm({
         plafond: Number(fd.get("plafond")),
         tenorMonths: Number(fd.get("tenorMonths")),
         creditTypeId: fd.get("creditTypeId"),
+        applicationCategoryId: fd.get("applicationCategoryId"),
         note: fd.get("note"),
       }),
     });
@@ -46,12 +55,12 @@ export function RegistrasiForm({
       setPending(false);
       return;
     }
-    if (files && files.length > 0) {
+    if (files.length > 0) {
       const up = new FormData();
       up.append("applicationId", data.id);
       up.append("historyId", data.histories?.[0]?.id || "");
       up.append("docType", "BERKAS_AWAL");
-      Array.from(files).forEach((f) => up.append("files", f));
+      files.forEach((f) => up.append("files", f));
       await fetch("/api/uploads", { method: "POST", body: up });
     }
     router.push(`/dashboard/registrasi/${data.id}/cetak-barcode`);
@@ -102,13 +111,26 @@ export function RegistrasiForm({
         </select>
       </label>
       <label className={labelCls}>
+        KATEGORI PENGAJUAN
+        <select name="applicationCategoryId" required className={inputCls}>
+          {applicationCategories.map((ac) => (
+            <option key={ac.id} value={ac.id}>{ac.name}</option>
+          ))}
+        </select>
+      </label>
+      <label className={labelCls}>
         TANGGAL
         <input readOnly value={nowLabel} className={`${inputCls} text-slate-600`} />
       </label>
-      <label className={`${labelCls} md:col-span-2`}>
-        BERKAS KREDIT (PDF/JPG/PNG)
-        <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFiles(e.target.files)} className={inputCls} />
-      </label>
+      <div className={`${labelCls} md:col-span-2`}>
+        <span className="mb-1.5 block">BERKAS KREDIT (PDF/JPG/PNG)</span>
+        <FileDropzone
+          files={files}
+          onChange={setFiles}
+          onRemove={(i) => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
+          onReset={() => setFiles([])}
+        />
+      </div>
       <label className={`${labelCls} md:col-span-2`}>
         NOTE
         <textarea name="note" rows={2} className={inputCls} />

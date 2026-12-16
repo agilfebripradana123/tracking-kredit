@@ -5,7 +5,7 @@ import { formatRupiah, formatWIB, getBadgeClass } from "@/lib/format";
 type Application = {
   id: string; registrationNumber: string; debtorName: string; debtorAddress: string;
   debtorPhone: string; marketingPhone: string; plafond: string | number; tenorMonths: number;
-  unit: { name: string }; creditType: { name: string };
+  unit: { name: string }; creditType: { name: string }; applicationCategory?: { name: string } | null;
   currentStatus: { id: string; name: string; badgeColor: string };
   histories: { id: string; createdAt: string; note: string | null; status: { name: string }; user: { fullName: string; role: string }; unit: { name: string } }[];
   documents: { id: string; fileName: string; fileUrl: string }[];
@@ -83,6 +83,7 @@ export default function TrackingPage() {
               <p><b>PLAFON:</b> {formatRupiah(Number(app.plafond))}</p>
               <p><b>JANGKA WAKTU:</b> {app.tenorMonths} BULAN</p>
               <p><b>JENIS KREDIT:</b> {app.creditType.name}</p>
+              <p><b>KATEGORI PENGAJUAN:</b> {app.applicationCategory?.name ?? "-"}</p>
               <p><b>HP DEBITUR:</b> {app.debtorPhone}</p>
               <p><b>HP MARKETING:</b> {app.marketingPhone}</p>
             </div>

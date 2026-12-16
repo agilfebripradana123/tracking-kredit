@@ -86,6 +86,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
                       <dt className="text-xs text-slate-500">Unit pengajuan</dt>
                       <dd className="mt-0.5 font-semibold text-slate-900">{app.histories[0]?.unit.name ?? "-"}</dd>
                     </div>
+                    <div>
+                      <dt className="text-xs text-slate-500">Jenis kredit</dt>
+                      <dd className="mt-0.5 font-semibold text-slate-900">{app.creditType.name}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-500">Kategori pengajuan</dt>
+                      <dd className="mt-0.5 font-semibold text-slate-900">{app.applicationCategory?.name ?? "-"}</dd>
+                    </div>
                   </dl>
 
                   <h2 className="mt-6 text-base font-bold text-slate-900">Linimasa proses</h2>

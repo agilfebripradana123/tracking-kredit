@@ -12,6 +12,8 @@ export default async function TimelinePage({ params }: { params: Promise<{ id: s
     include: {
       histories: { orderBy: { createdAt: "asc" }, include: { status: true, user: true, unit: true, documents: true } },
       currentStatus: true,
+      creditType: true,
+      applicationCategory: true,
     },
   });
   if (!app) notFound();
@@ -21,6 +23,10 @@ export default async function TimelinePage({ params }: { params: Promise<{ id: s
         <h1 className="flex items-center gap-2 text-2xl font-extrabold uppercase text-[#0B5394]">◷ LINIMASA</h1>
         <p className="mt-1 font-mono text-sm font-bold text-slate-800">{app.registrationNumber}</p>
         <p className="text-sm font-semibold text-slate-700">{app.debtorName} · {formatRupiah(Number(app.plafond))}</p>
+        <p className="mt-1 text-sm text-slate-700">
+          Jenis Kredit: <span className="font-bold">{app.creditType.name}</span>
+          {" · "}Kategori Pengajuan: <span className="font-bold">{app.applicationCategory?.name ?? "-"}</span>
+        </p>
       </div>
       <div className="rounded-2xl bg-[#D1D9E6] p-6">
         <ol className="relative border-l-2 border-[#65A30D] pl-6">

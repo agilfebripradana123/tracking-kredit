@@ -6,13 +6,14 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
   const user = await getCurrentUser();
   if (!user || user.role !== "SUPER_ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const [creditTypes, creditStatuses, units, users] = await Promise.all([
+  const [creditTypes, applicationCategories, creditStatuses, units, users] = await Promise.all([
     prisma.creditType.findMany({ orderBy: { sortOrder: "asc" } }),
+    prisma.applicationCategory.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.creditStatus.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.unit.findMany({ orderBy: { code: "asc" } }),
     prisma.user.findMany({ orderBy: { username: "asc" }, include: { unit: true } }),
   ]);
-  return NextResponse.json({ creditTypes, creditStatuses, units, users });
+  return NextResponse.json({ creditTypes, applicationCategories, creditStatuses, units, users });
 }
 
 export async function POST(request: Request) {
@@ -33,6 +34,16 @@ export async function POST(request: Request) {
   }
   if (body.action === "toggleCreditType") {
     const updated = await prisma.creditType.update({ where: { id: body.id }, data: { isActive: Boolean(body.isActive) } });
+    return NextResponse.json(updated);
+  }
+  if (body.action === "createApplicationCategory") {
+    const created = await prisma.applicationCategory.create({
+      data: { code: body.code, name: body.name, description: body.description || null, sortOrder: Number(body.sortOrder || 0) },
+    });
+    return NextResponse.json(created, { status: 201 });
+  }
+  if (body.action === "toggleApplicationCategory") {
+    const updated = await prisma.applicationCategory.update({ where: { id: body.id }, data: { isActive: Boolean(body.isActive) } });
     return NextResponse.json(updated);
   }
   if (body.action === "createCreditStatus") {

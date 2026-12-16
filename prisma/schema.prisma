@@ -79,6 +79,22 @@ model CreditType {
   @@map("credit_types")
 }
 
+model ApplicationCategory {
+  id          String   @id @default(cuid())
+  code        String   @unique @db.VarChar(32)
+  name        String   @db.VarChar(100)
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  applications CreditApplication[]
+
+  @@index([isActive, sortOrder])
+  @@map("application_categories")
+}
+
 model CreditStatus {
   id         String   @id @default(cuid())
   code       String   @unique @db.VarChar(64)
@@ -114,17 +130,19 @@ model CreditApplication {
   marketingPhone     String   @db.VarChar(32)
   plafond            Decimal  @db.Decimal(18, 2)
   tenorMonths        Int
-  unitId             String
-  creditTypeId       String
-  currentStatusId    String
-  createdById        String
-  lastActionAt       DateTime @default(now())
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  unitId                String
+  creditTypeId          String
+  applicationCategoryId String?
+  currentStatusId       String
+  createdById           String
+  lastActionAt          DateTime @default(now())
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
-  unit          Unit             @relation(fields: [unitId], references: [id])
-  creditType    CreditType       @relation(fields: [creditTypeId], references: [id])
-  currentStatus CreditStatus     @relation(fields: [currentStatusId], references: [id])
+  unit                Unit                 @relation(fields: [unitId], references: [id])
+  creditType          CreditType           @relation(fields: [creditTypeId], references: [id])
+  applicationCategory ApplicationCategory? @relation(fields: [applicationCategoryId], references: [id])
+  currentStatus       CreditStatus         @relation(fields: [currentStatusId], references: [id])
   createdBy     User             @relation("CreatedByUser", fields: [createdById], references: [id])
   histories     CreditHistory[]
   documents     CreditDocument[]

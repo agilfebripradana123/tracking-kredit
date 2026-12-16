@@ -23,30 +23,22 @@ const UNITS = [
 ] as const;
 
 const CREDIT_TYPES = [
-  {
-    code: "KMK",
-    name: "Kredit Modal Kerja",
-    description: "Pembiayaan modal kerja usaha produktif dan perdagangan.",
-    sortOrder: 1,
-  },
-  {
-    code: "KI",
-    name: "Kredit Investasi",
-    description: "Pembiayaan pengadaan aset produktif dan ekspansi usaha.",
-    sortOrder: 2,
-  },
-  {
-    code: "KKP",
-    name: "Kredit Konsumtif / Pegawai",
-    description: "Pembiayaan kebutuhan konsumtif dan pegawai tetap.",
-    sortOrder: 3,
-  },
-  {
-    code: "KMU",
-    name: "Kredit Mikro / UMKM",
-    description: "Pembiayaan skala mikro dan UMKM daerah.",
-    sortOrder: 4,
-  },
+  { code: "UMUM", name: "UMUM", description: "Kredit Umum.", sortOrder: 1 },
+  { code: "KELOMPOK", name: "KELOMPOK", description: "Kredit Kelompok.", sortOrder: 2 },
+  { code: "PEGAWAI", name: "PEGAWAI", description: "Kredit Pegawai.", sortOrder: 3 },
+  { code: "PERANGKAT_DESA", name: "PERANGKAT DESA", description: "Kredit Perangkat Desa.", sortOrder: 4 },
+  { code: "KKB", name: "KKB", description: "Kredit Kendaraan Bermotor.", sortOrder: 5 },
+  { code: "KRETAMAS", name: "KRETAMAS", description: "Kredit Kretamas.", sortOrder: 6 },
+  { code: "YARNEN", name: "YARNEN", description: "Kredit Yarnen (Bayar Panen).", sortOrder: 7 },
+  { code: "BERUMROH", name: "BERUMROH", description: "Kredit Berumroh.", sortOrder: 8 },
+];
+
+const APPLICATION_CATEGORIES = [
+  { code: "BARU", name: "BARU", description: "Pengajuan kredit baru.", sortOrder: 1 },
+  { code: "TOP_UP", name: "TOP UP", description: "Penambahan plafon kredit berjalan.", sortOrder: 2 },
+  { code: "RESTRUKTURISASI", name: "RESTRUKTURISASI", description: "Restrukturisasi fasilitas kredit.", sortOrder: 3 },
+  { code: "ADENDUM_JAMINAN", name: "ADENDUM JAMINAN", description: "Perubahan/adendum agunan kredit.", sortOrder: 4 },
+  { code: "ADENDUM_JANGKA_WAKTU", name: "ADENDUM JANGKA WAKTU", description: "Perubahan/adendum jangka waktu kredit.", sortOrder: 5 },
 ];
 
 const CREDIT_STATUSES: Array<{
@@ -357,19 +349,21 @@ async function main() {
   for (const ct of CREDIT_TYPES) {
     await prisma.creditType.upsert({
       where: { code: ct.code },
-      update: {
-        name: ct.name,
-        description: ct.description,
-        sortOrder: ct.sortOrder,
-        isActive: true,
-      },
-      create: {
-        code: ct.code,
-        name: ct.name,
-        description: ct.description,
-        sortOrder: ct.sortOrder,
-        isActive: true,
-      },
+      update: { name: ct.name, description: ct.description, sortOrder: ct.sortOrder, isActive: true },
+      create: { code: ct.code, name: ct.name, description: ct.description, sortOrder: ct.sortOrder, isActive: true },
+    });
+  }
+  const ctCodes = CREDIT_TYPES.map((c) => c.code);
+  await prisma.creditType.deleteMany({ where: { code: { notIn: ctCodes } } }).catch(async () => {
+    await prisma.creditType.updateMany({ where: { code: { notIn: ctCodes } }, data: { isActive: false } });
+  });
+
+  // 4b. Seed ApplicationCategories
+  for (const ac of APPLICATION_CATEGORIES) {
+    await prisma.applicationCategory.upsert({
+      where: { code: ac.code },
+      update: { name: ac.name, description: ac.description, sortOrder: ac.sortOrder, isActive: true },
+      create: { code: ac.code, name: ac.name, description: ac.description, sortOrder: ac.sortOrder, isActive: true },
     });
   }
 
@@ -399,7 +393,7 @@ async function main() {
     });
   }
 
-  console.log(`Seed produksi selesai: ${UNITS.length} unit, ${OFFICIAL_USERS.length} akun resmi, ${CREDIT_TYPES.length} jenis kredit, ${CREDIT_STATUSES.length} status. Default password: 12345678`);
+  console.log(`Seed produksi selesai: ${UNITS.length} unit, ${OFFICIAL_USERS.length} akun resmi, ${CREDIT_TYPES.length} jenis kredit, ${APPLICATION_CATEGORIES.length} kategori pengajuan, ${CREDIT_STATUSES.length} status. Default password: 12345678`);
 }
 
 main()

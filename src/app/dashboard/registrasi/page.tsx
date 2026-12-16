@@ -8,8 +8,9 @@ export default async function RegistrasiPage() {
   if (!user || (user.role !== "CUSTOMER_SERVICE" && user.role !== "SUPER_ADMIN")) {
     redirect("/dashboard");
   }
-  const [creditTypes, statuses] = await Promise.all([
+  const [creditTypes, applicationCategories, statuses] = await Promise.all([
     prisma.creditType.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
+    prisma.applicationCategory.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
     prisma.creditStatus.findMany({ where: { isActive: true, code: "REGISTRASI_BARU" } }),
   ]);
   return (
@@ -17,8 +18,12 @@ export default async function RegistrasiPage() {
       <h1 className="mb-5 text-center text-2xl font-extrabold uppercase tracking-wide text-[#0B5394]">
         REGISTER KREDIT BARU
       </h1>
-      <div className="rounded-2xl bg-[#D1D9E6] p-6 md:p-8">
-        <RegistrasiForm creditTypes={creditTypes} initialStatusName={statuses[0]?.name || "Registrasi Baru (CS)"} />
+      <div className="rounded-2xl bg-[#D1D9E6] p-4 sm:p-6 md:p-8">
+        <RegistrasiForm
+          creditTypes={creditTypes}
+          applicationCategories={applicationCategories}
+          initialStatusName={statuses[0]?.name || "Registrasi Baru (CS)"}
+        />
       </div>
     </div>
   );

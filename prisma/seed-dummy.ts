@@ -23,7 +23,7 @@ const kecamatan = ["Kalikajar", "Kertek", "Sapuran", "Kepil", "Kaliwiro", "Wadas
 
 async function main() {
   const statusRows = await prisma.creditStatus.findMany();
-  const type = await prisma.creditType.findFirstOrThrow({ where: { code: "KMU" } });
+  const type = await prisma.creditType.findFirstOrThrow({ where: { code: "UMUM" } });
   const unitRows = await prisma.unit.findMany({ where: { code: { in: units } } });
   const users = await prisma.user.findMany({ where: { unitId: { in: unitRows.map((u) => u.id) } }, include: { unit: true } });
   const status = new Map(statusRows.map((s) => [s.code, s]));
