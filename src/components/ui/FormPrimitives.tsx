@@ -1,5 +1,5 @@
 const inputBase =
-  "w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-150 hover:border-slate-400 focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none";
+  "w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-150 hover:border-slate-400 focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none";
 
 export const uiInputCls = `h-11 min-h-[44px] py-2 ${inputBase}`;
 
@@ -8,9 +8,9 @@ export const uiSelectCls = `h-11 min-h-[44px] cursor-pointer appearance-none bg-
 export const uiTextareaCls = `min-h-[92px] py-2.5 leading-relaxed ${inputBase}`;
 
 export const uiReadonlyInputCls =
-  "h-11 min-h-[44px] w-full cursor-default rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2 text-sm text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none";
+  "h-11 min-h-[44px] w-full cursor-default rounded-xl border-2 border-slate-300 bg-slate-100 px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none";
 
-export const uiLabelCls = "text-xs font-normal uppercase tracking-wider text-slate-700";
+export const uiLabelCls = "text-sm font-medium text-slate-700";
 
 const btnBase =
   "inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-tight transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none";
