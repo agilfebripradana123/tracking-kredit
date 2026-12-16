@@ -64,33 +64,34 @@ export function RegistrasiForm({
     toast.success(`Registrasi tersimpan: ${data.registrationNumber}`);
     form.reset();
     setPlafondLabel("");
+    form.querySelector<HTMLInputElement>('input[name="customerName"]')?.focus();
     setPending(false);
     router.refresh();
   }
 
   const rowCls = "grid grid-cols-1 items-center gap-1 sm:grid-cols-[160px_1fr] sm:gap-3";
   const labelCls = "text-xs font-extrabold uppercase text-[#0B5394]";
-  const inputCls = "min-h-[44px] w-full rounded-lg border-2 border-[#1E293B] bg-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#0B5394]";
+  const inputCls = "min-h-[46px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#0B5394] focus:ring-2 focus:ring-blue-100";
 
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className={rowCls}>
         <span className={labelCls}>NO. REGIS</span>
-        <input readOnly value={savedNumber || nextRegistrationPreview} aria-label="Nomor registrasi berikutnya" className={`${inputCls} font-mono text-slate-700`} />
+        <input readOnly value={savedNumber || nextRegistrationPreview} aria-label="Nomor registrasi berikutnya" className={`${inputCls} bg-slate-100 font-mono font-semibold text-slate-700`} />
       </div>
 
       <label className={rowCls}>
-        <span className={labelCls}>NAMA</span>
-        <input name="customerName" required className={inputCls} />
+        <span className={labelCls}>NAMA *</span>
+        <input name="customerName" required autoFocus autoComplete="name" placeholder="Nama lengkap debitur" className={inputCls} />
       </label>
 
       <label className={rowCls}>
-        <span className={labelCls}>ALAMAT</span>
-        <textarea name="address" required rows={2} className={inputCls} />
+        <span className={labelCls}>ALAMAT *</span>
+        <textarea name="address" required rows={2} placeholder="Alamat lengkap sesuai KTP / domisili" className={inputCls} />
       </label>
 
       <div className={rowCls}>
-        <label htmlFor="plafond" className={labelCls}>PLAFON</label>
+        <label htmlFor="plafond" className={labelCls}>PLAFON *</label>
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold text-slate-700">Rp</span>
           <input
@@ -107,21 +108,21 @@ export function RegistrasiForm({
       </div>
 
       <div className={rowCls}>
-        <label htmlFor="tenorMonths" className={labelCls}>JANGKA WAKTU</label>
+        <label htmlFor="tenorMonths" className={labelCls}>JANGKA WAKTU *</label>
         <div className="flex items-center gap-2">
-          <input id="tenorMonths" name="tenorMonths" type="number" min={1} required className={`${inputCls} max-w-[140px]`} />
+          <input id="tenorMonths" name="tenorMonths" type="number" min={1} max={360} required placeholder="24" className={`${inputCls} max-w-[140px]`} />
           <span className="text-xs font-extrabold uppercase text-[#0B5394]">BULAN</span>
         </div>
       </div>
 
       <label className={rowCls}>
-        <span className={labelCls}>NO. HP</span>
-        <input name="phoneNumber" type="tel" required className={inputCls} />
+        <span className={labelCls}>NO. HP *</span>
+        <input name="phoneNumber" type="tel" inputMode="tel" autoComplete="tel" required placeholder="0812xxxxxxxx" className={inputCls} />
       </label>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className={`${labelCls} mb-1.5 block`}>JENIS KREDIT</span>
+          <span className={`${labelCls} mb-1.5 block`}>JENIS KREDIT *</span>
           <select name="creditTypeId" required className={inputCls}>
             {creditTypes.map((ct) => (
               <option key={ct.id} value={ct.id}>{ct.name}</option>
@@ -129,7 +130,7 @@ export function RegistrasiForm({
           </select>
         </label>
         <label className="block">
-          <span className={`${labelCls} mb-1.5 block`}>STATUS</span>
+          <span className={`${labelCls} mb-1.5 block`}>STATUS *</span>
           <select name="applicationCategoryId" required className={inputCls}>
             {applicationCategories.map((ac) => (
               <option key={ac.id} value={ac.id}>{ac.name}</option>
@@ -140,12 +141,12 @@ export function RegistrasiForm({
 
       <div className={rowCls}>
         <span className={labelCls}>TANGGAL</span>
-        <input readOnly value={nowLabel} aria-label="Tanggal input otomatis" className={`${inputCls} text-slate-600`} />
+        <input readOnly value={nowLabel} aria-label="Tanggal input otomatis" className={`${inputCls} bg-slate-100 text-slate-600`} />
       </div>
 
       <label className={rowCls}>
         <span className={labelCls}>NOTE</span>
-        <textarea name="note" rows={3} className={inputCls} />
+        <textarea name="note" rows={3} placeholder="Catatan tambahan (opsional)" className={inputCls} />
       </label>
 
       {savedNumber && (
@@ -156,15 +157,12 @@ export function RegistrasiForm({
         </div>
       )}
 
-      {error && <p className="text-sm font-semibold text-red-700">{error}</p>}
+      {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
 
-      <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-        <button disabled={pending} className="min-h-[44px] w-full rounded-full bg-[#0B5394] px-8 py-2.5 text-sm font-extrabold uppercase text-white hover:bg-[#083B6B] disabled:opacity-50 sm:w-auto">
+      <div className="pt-2">
+        <button disabled={pending} className="min-h-[46px] w-full rounded-full bg-[#0B5394] px-8 py-2.5 text-sm font-extrabold uppercase text-white shadow-sm transition hover:bg-[#083B6B] disabled:opacity-50 sm:w-auto">
           {pending ? "MENYIMPAN..." : "SIMPAN"}
         </button>
-        <Link href="/dashboard" className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border-2 border-[#0B5394] bg-white px-8 py-2.5 text-sm font-extrabold uppercase text-[#0B5394] hover:bg-blue-50 sm:w-auto">
-          SELESAI
-        </Link>
       </div>
     </form>
   );
