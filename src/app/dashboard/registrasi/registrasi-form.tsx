@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
-import { uiInputCls, uiLabelCls, uiPrimaryBtnCls, uiReadonlyInputCls } from "@/components/ui/FormPrimitives";
+import { uiInputCls, uiLabelCls, uiPrimaryBtnCls, uiReadonlyInputCls, uiSelectCls, uiTextareaCls } from "@/components/ui/FormPrimitives";
 
 export function RegistrasiForm({
   creditTypes,
@@ -78,7 +79,7 @@ export function RegistrasiForm({
 
       <label className={rowCls}>
         <span className={labelCls}>ALAMAT *</span>
-        <textarea name="address" required rows={2} placeholder="Alamat lengkap sesuai KTP / domisili" className={inputCls} />
+        <textarea name="address" required rows={2} placeholder="Alamat lengkap sesuai KTP / domisili" className={uiTextareaCls} />
       </label>
 
       <div className={rowCls}>
@@ -116,19 +117,25 @@ export function RegistrasiForm({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold uppercase text-slate-500">Jenis Kredit</span>
-            <select name="creditTypeId" required className={inputCls}>
-              {creditTypes.map((ct) => (
-                <option key={ct.id} value={ct.id}>{ct.name}</option>
-              ))}
-            </select>
+            <div className="relative">
+              <select name="creditTypeId" required className={uiSelectCls}>
+                {creditTypes.map((ct) => (
+                  <option key={ct.id} value={ct.id}>{ct.name}</option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#0B5394]" />
+            </div>
           </label>
           <label className="block">
             <span className="mb-1 block text-[11px] font-bold uppercase text-slate-500">Status</span>
-            <select name="applicationCategoryId" required className={inputCls}>
-              {applicationCategories.map((ac) => (
-                <option key={ac.id} value={ac.id}>{ac.name}</option>
-              ))}
-            </select>
+            <div className="relative">
+              <select name="applicationCategoryId" required className={uiSelectCls}>
+                {applicationCategories.map((ac) => (
+                  <option key={ac.id} value={ac.id}>{ac.name}</option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#0B5394]" />
+            </div>
           </label>
         </div>
       </div>
@@ -140,7 +147,7 @@ export function RegistrasiForm({
 
       <label className={rowCls}>
         <span className={labelCls}>NOTE</span>
-        <textarea name="note" rows={3} placeholder="Catatan tambahan (opsional)" className={inputCls} />
+        <textarea name="note" rows={3} placeholder="Catatan tambahan (opsional)" className={uiTextareaCls} />
       </label>
 
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
