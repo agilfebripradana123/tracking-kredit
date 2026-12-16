@@ -61,8 +61,7 @@ export function RegistrasiForm({
   }
 
   const rowCls = "grid grid-cols-1 gap-1.5 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-center sm:gap-5";
-  const labelCls = uiLabelCls;
-  const inputCls = uiInputCls;
+  const labelCls = `${uiLabelCls} text-[#0B5394]`;
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -101,7 +100,7 @@ export function RegistrasiForm({
       <div className={rowCls}>
         <label htmlFor="tenorMonths" className={labelCls}>JANGKA WAKTU *</label>
         <div className="flex items-center gap-2">
-          <input id="tenorMonths" name="tenorMonths" type="number" min={1} max={360} required placeholder="24" className={`${inputCls} max-w-[140px]`} />
+          <input id="tenorMonths" name="tenorMonths" type="number" min={1} max={360} required placeholder="24" className={`${uiInputCls} max-w-[140px]`} />
           <span className="text-xs font-extrabold uppercase text-[#0B5394]">BULAN</span>
         </div>
       </div>
@@ -115,7 +114,7 @@ export function RegistrasiForm({
         <span className={`${labelCls} sm:pt-3`}>KREDIT &amp; STATUS *</span>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-[11px] font-bold uppercase text-slate-500">Jenis Kredit</span>
+            <span className="mb-1 block text-[11px] font-bold uppercase text-slate-700">Jenis Kredit</span>
             <select name="creditTypeId" required className={uiSelectCls}>
               {creditTypes.map((ct) => (
                 <option key={ct.id} value={ct.id}>{ct.name}</option>
@@ -123,7 +122,7 @@ export function RegistrasiForm({
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-bold uppercase text-slate-500">Status</span>
+            <span className="mb-1 block text-[11px] font-bold uppercase text-slate-700">Status</span>
             <select name="applicationCategoryId" required className={uiSelectCls}>
               {applicationCategories.map((ac) => (
                 <option key={ac.id} value={ac.id}>{ac.name}</option>
