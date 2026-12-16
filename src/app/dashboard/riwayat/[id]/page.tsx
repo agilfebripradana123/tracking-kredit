@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatRupiah, formatWIB, getBadgeClass } from "@/lib/format";
@@ -82,7 +82,9 @@ export default async function TimelinePage({ params }: { params: Promise<{ id: s
                   ))}
                 </div>
               )}
-              {i < app.histories.length - 1 && <span className="absolute -bottom-1 -left-[25px] text-[#65A30D]">▼</span>}
+              {i < app.histories.length - 1 && (
+                <ChevronDown className="absolute -bottom-1 -left-[9px] h-4 w-4 rounded-full bg-white text-[#65A30D]" />
+              )}
             </li>
           ))}
         </ol>
