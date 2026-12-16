@@ -8,7 +8,7 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6", className)}>
+    <section className={cn("rounded-xl border-2 border-slate-300 bg-white p-4 shadow-sm sm:p-6", className)}>
       {children}
     </section>
   );

@@ -201,7 +201,7 @@ function TrackingPageContent() {
                   <div className="text-sm font-bold text-slate-900">{h.status.name}</div>
                   <div className="text-xs text-slate-600">{formatWIB(h.createdAt)} · {h.user.fullName} ({h.unit.name})</div>
                   {h.note && (
-                    <div className="mt-2 w-full max-w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <div className="mt-2 w-full max-w-full overflow-hidden rounded-lg border-2 border-slate-300 bg-slate-50 p-3">
                       <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs text-slate-700">{h.note}</p>
                     </div>
                   )}

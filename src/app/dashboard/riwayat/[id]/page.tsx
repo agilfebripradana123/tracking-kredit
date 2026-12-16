@@ -70,7 +70,7 @@ export default async function TimelinePage({ params }: { params: Promise<{ id: s
                 {h.user.fullName} · {h.user.role.replaceAll("_", " ")} · {h.unit.name}
               </p>
               {h.note && (
-                <div className="mt-2 w-full max-w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <div className="mt-2 w-full max-w-full overflow-hidden rounded-lg border-2 border-slate-300 bg-slate-50 p-3">
                   <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm text-slate-700">{h.note}</p>
                 </div>
               )}

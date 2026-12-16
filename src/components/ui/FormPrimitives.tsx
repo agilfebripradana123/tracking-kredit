@@ -17,7 +17,7 @@ const btnBase =
 
 export const uiPrimaryBtnCls = `bg-[#0B5394] px-5 text-sm text-white hover:bg-[#083B6B] ${btnBase}`;
 
-export const uiSecondaryBtnCls = `border border-slate-300 bg-white px-4 text-sm text-slate-700 hover:bg-slate-50 ${btnBase}`;
+export const uiSecondaryBtnCls = `border-2 border-slate-300 bg-white px-4 text-sm text-slate-700 hover:bg-slate-50 ${btnBase}`;
 
 export const uiSuccessBtnCls = `bg-emerald-600 px-4 text-sm text-white hover:bg-emerald-700 ${btnBase}`;
 

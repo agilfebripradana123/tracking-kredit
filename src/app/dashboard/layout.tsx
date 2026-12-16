@@ -19,7 +19,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   ];
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
-      <aside className="hidden h-dvh flex-col justify-between border-r border-slate-200/80 bg-white p-3 shadow-sm md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-64">
+      <aside className="hidden flex-col justify-between border-2 border-slate-300 bg-white p-3 shadow-sm md:fixed md:inset-y-3 md:left-4 md:z-30 md:flex md:h-[calc(100dvh-1.5rem)] md:w-64 md:rounded-2xl">
         <div className="min-h-0 flex-1 overflow-y-auto">
           <Link href="/dashboard" className="mb-3 flex items-center justify-center px-1 py-1">
             <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={520} height={138} className="h-12 w-auto object-contain" priority />
@@ -30,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
           <SidebarNav items={pathItems} />
         </div>
-        <div className="mt-3 border-t border-slate-200 pt-3">
+        <div className="mt-3 border-t-2 border-slate-300 pt-3">
           <div className="mb-2.5 rounded-xl bg-slate-50 p-3">
             <div className="text-xs font-bold text-slate-700">{user.fullName}</div>
             <div className="mt-1 text-[10px] font-semibold uppercase text-[#0B5394]">{user.role.replaceAll("_", " ")}</div>
@@ -41,8 +41,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <LogoutButton />
         </div>
       </aside>
-      <div className="md:pl-64">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 px-3 py-2.5 shadow-xs backdrop-blur md:hidden">
+      <div className="md:pl-72">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b-2 border-slate-300 bg-white/95 px-3 py-2.5 shadow-xs backdrop-blur md:hidden">
           <div className="flex min-w-0 items-center gap-2">
             <MobileNav items={pathItems} unitName={user.unitName} fullName={user.fullName} roleLabel={user.role.replaceAll("_", " ")} />
             <Link href="/dashboard" className="flex min-w-0 items-center">
