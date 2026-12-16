@@ -68,6 +68,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Pemisahan seed produksi (`prisma/seed.ts`: 16 unit, 27 akun resmi, `CreditType`, `CreditStatus`) dari data transaksi dummy (`prisma/seed-dummy.ts`); database VPS `bpr-docker` di-push dan di-seed bersih tanpa data dummy.
 - Kredensial VPS (`IP` dan password DB) di `docs/SETUP_AND_RUN.md` disamarkan dengan placeholder `<PASSWORD_DB_VPS>` dan `<IP_VPS>`.
 - Flag `secure` pada cookie sesi login (`src/app/api/auth/login/route.ts`) dibuat dinamis (`x-forwarded-proto === "https"` / `nextUrl.protocol === "https:"` / `COOKIE_SECURE === "true"`) agar login berfungsi di VPS HTTP maupun HTTPS.
+- `prisma/schema.prisma` ditambah `binaryTargets = ["native", "debian-openssl-3.0.x"]`, `scripts/pack-deploy.ps1` menyalin file query engine `.node` ke `dist-deploy/prisma/`, dan `deploy.zip` dihapus dari Git serta diabaikan di `.gitignore`.
 
 ---
 
