@@ -11,15 +11,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
   return (
     <main className="min-h-screen bg-slate-50 font-sans text-slate-900">
       <header className="border-b-4 border-[#0B5394] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 md:px-8">
-          <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={520} height={138} className="h-20 w-auto object-contain" priority />
-          <Link href="/login" className="inline-flex items-center gap-2 rounded-md bg-[#0B5394] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#083B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5394]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-3.5 md:px-8">
+          <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={520} height={138} className="h-14 w-auto object-contain sm:h-20" priority />
+          <Link href="/login" className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-md bg-[#0B5394] px-3 py-2 text-xs font-semibold sm:px-4 sm:text-sm text-white transition-colors hover:bg-[#083B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5394]">
             <LogIn className="h-4 w-4" /> Login petugas
           </Link>
         </div>
       </header>
 
-      <section className="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-14">
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-10 md:px-8 md:py-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14">
           <div>
             <h1 className="text-3xl font-bold leading-tight text-slate-900 md:text-4xl">Cek status pengajuan kredit</h1>
@@ -27,7 +27,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
               Masukkan nomor registrasi dari bukti pengajuan di cabang. Status dan riwayat proses akan tampil di halaman ini.
             </p>
 
-            <div className="mt-8 border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+            <div className="mt-8 border border-slate-200 bg-white p-4 shadow-sm sm:p-5 md:p-6">
               <form action="/" className="space-y-3">
                 <label htmlFor="registration" className="block text-sm font-semibold text-slate-800">Nomor registrasi</label>
                 <div className="flex flex-col gap-3 sm:flex-row">
@@ -41,10 +41,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
                       autoComplete="off"
                       required
                       autoFocus
-                      className="h-12 w-full rounded-md border border-slate-300 bg-white pl-10 pr-3 font-mono text-sm outline-none transition-colors placeholder:text-slate-400 focus:border-[#0B5394] focus:ring-2 focus:ring-blue-100"
+                      className="min-h-[44px] h-12 w-full rounded-md border border-slate-300 bg-white pl-10 pr-3 font-mono text-sm outline-none transition-colors placeholder:text-slate-400 focus:border-[#0B5394] focus:ring-2 focus:ring-blue-100"
                     />
                   </div>
-                  <button className="h-12 rounded-md bg-[#0B5394] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#083B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5394] focus-visible:ring-offset-2">
+                  <button className="min-h-[44px] h-12 w-full rounded-md bg-[#0B5394] sm:w-auto px-6 text-sm font-semibold text-white transition-colors hover:bg-[#083B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5394] focus-visible:ring-offset-2">
                     Tampilkan status
                   </button>
                 </div>

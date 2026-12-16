@@ -65,7 +65,7 @@ export function LoginForm() {
       </label>
       <button
         disabled={pending}
-        className="w-full rounded-xl bg-[#0B5394] py-3 text-sm font-bold uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#083B6B] disabled:opacity-50"
+        className="min-h-[44px] w-full rounded-xl bg-[#0B5394] py-3 text-sm font-bold uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#083B6B] disabled:opacity-50"
       >
         {pending ? "Memproses..." : "Login"}
       </button>

@@ -13,7 +13,7 @@ const ICONS = {
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
 
-export function SidebarNav({ items }: { items: NavItem[] }) {
+export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <nav className="flex-1 space-y-1 overflow-y-auto pr-1">
@@ -24,6 +24,7 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
           <Link
             key={item.href}
             href={item.href}
+            onClick={onNavigate}
             className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
               active
                 ? "bg-[#0B5394] text-white shadow-xs"

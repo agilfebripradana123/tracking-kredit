@@ -119,7 +119,7 @@ export function RegistrasiForm({
       </label>
       {error && <p className="text-sm font-semibold text-red-700 md:col-span-2">{error}</p>}
       <div className="flex flex-wrap gap-3 pt-2 md:col-span-2">
-        <button disabled={pending} className="rounded-full bg-[#0B5394] px-8 py-2.5 text-sm font-extrabold uppercase text-white hover:bg-[#083B6B] disabled:opacity-50">
+        <button disabled={pending} className="min-h-[44px] w-full rounded-full bg-[#0B5394] px-8 py-2.5 text-sm font-extrabold uppercase text-white hover:bg-[#083B6B] disabled:opacity-50 sm:w-auto">
           {pending ? "MENYIMPAN..." : "SIMPAN & CETAK BARCODE"}
         </button>
       </div>

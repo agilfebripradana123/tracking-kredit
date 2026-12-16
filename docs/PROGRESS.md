@@ -69,6 +69,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Kredensial VPS (`IP` dan password DB) di `docs/SETUP_AND_RUN.md` disamarkan dengan placeholder `<PASSWORD_DB_VPS>` dan `<IP_VPS>`.
 - Flag `secure` pada cookie sesi login (`src/app/api/auth/login/route.ts`) dibuat dinamis (`x-forwarded-proto === "https"` / `nextUrl.protocol === "https:"` / `COOKIE_SECURE === "true"`) agar login berfungsi di VPS HTTP maupun HTTPS.
 - `prisma/schema.prisma` ditambah `binaryTargets = ["native", "debian-openssl-3.0.x"]`, `scripts/pack-deploy.ps1` menyalin file query engine `.node` ke `dist-deploy/prisma/`, dan `deploy.zip` dihapus dari Git serta diabaikan di `.gitignore`.
+- Responsive mobile (360px–768px): sidebar desktop disembunyikan di mobile, `src/app/dashboard/mobile-nav.tsx` dan `src/components/ui/TableScroll.tsx` ditambahkan, topbar dashboard tidak meluber, toolbar/pagination tabel dan tombol aksi utama bertumpuk di layar kecil, seluruh `<table>` dapat di-scroll horizontal, serta halaman publik/login/registrasi/tracking memakai sentuhan `44px` dan padding aman.
 
 ---
 

@@ -18,15 +18,15 @@ export function SortableHeader({ label, sortKey, activeKey, direction, onSort, a
 
 export function TableToolbar({ query, onQueryChange, placeholder = "Cari data...", children, hasFilter, onReset }: { query: string; onQueryChange: (v: string) => void; placeholder?: string; children?: React.ReactNode; hasFilter?: boolean; onReset?: () => void }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div className="relative min-w-[240px] flex-1 sm:max-w-xs">
+    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <div className="relative sm:min-w-[240px] sm:max-w-xs sm:flex-1">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <input value={query} onChange={(e) => onQueryChange(e.target.value)} placeholder={placeholder} className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-sm outline-none focus:border-[#0B5394] focus:bg-white" />
+        <input value={query} onChange={(e) => onQueryChange(e.target.value)} placeholder={placeholder} className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-sm outline-none focus:border-[#0B5394] focus:bg-white" />
         {query && <button type="button" onClick={() => onQueryChange("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"><X className="h-4 w-4" /></button>}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
         {children}
-        {(hasFilter || query) && onReset && <button type="button" onClick={onReset} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Reset Filter</button>}
+        {(hasFilter || query) && onReset && <button type="button" onClick={onReset} className="min-h-[44px] whitespace-nowrap rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Reset Filter</button>}
       </div>
     </div>
   );
@@ -46,7 +46,7 @@ export function EmptyState({ onReset }: { onReset?: () => void }) {
       <SearchX className="mb-3 h-10 w-10 text-slate-300" />
       <p className="text-sm font-semibold text-slate-600">Data tidak ditemukan.</p>
       <p className="mt-1 text-xs text-slate-400">Coba ubah kata kunci pencarian atau filter.</p>
-      {onReset && <button type="button" onClick={onReset} className="mt-4 rounded-xl bg-[#0B5394] px-4 py-2 text-xs font-bold text-white hover:bg-[#083B6B]">Reset Pencarian</button>}
+      {onReset && <button type="button" onClick={onReset} className="mt-4 min-h-[44px] whitespace-nowrap rounded-xl bg-[#0B5394] px-4 py-2 text-xs font-bold text-white hover:bg-[#083B6B]">Reset Pencarian</button>}
     </div>
   );
 }
@@ -56,14 +56,14 @@ export function Pagination({ page, totalPages, total, pageSize, onPageChange, on
   const end = Math.min(page * pageSize, total);
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1).filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1);
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-xs text-slate-600">
+    <div className="mt-4 flex flex-col gap-3 border-t border-slate-200 pt-4 text-xs text-slate-600 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
         <span>Menampilkan <b>{start}–{end}</b> dari <b>{total}</b> data</span>
         <select value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))} className="rounded-lg border border-slate-200 bg-white px-2 py-1 font-semibold">
           {[10, 25, 50, 100].map((s) => <option key={s} value={s}>{s} / hal</option>)}
         </select>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-1">
         <button type="button" disabled={page <= 1} onClick={() => onPageChange(1)} className="rounded-lg border border-slate-200 px-2.5 py-1.5 font-semibold disabled:opacity-40">First</button>
         <button type="button" disabled={page <= 1} onClick={() => onPageChange(page - 1)} className="rounded-lg border border-slate-200 px-2.5 py-1.5 font-semibold disabled:opacity-40">Prev</button>
         {pages.map((p, idx) => (

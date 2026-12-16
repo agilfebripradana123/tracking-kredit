@@ -52,15 +52,15 @@ export default function TrackingPage() {
       <h1 className="text-center text-2xl font-extrabold uppercase tracking-wide text-[#0B5394]">
         PELACAKAN KREDIT
       </h1>
-      <form onSubmit={search} className="mx-auto flex max-w-2xl gap-2">
+      <form onSubmit={search} className="mx-auto flex max-w-2xl flex-col gap-2 sm:flex-row">
         <input
           autoFocus
           value={number}
           onChange={(e) => setNumber(e.target.value)}
           placeholder="Nomor Registrasi"
-          className="flex-1 rounded-xl border-2 border-[#1E293B] bg-[#E2E8F0] px-4 py-3 text-sm outline-none focus:border-[#0B5394]"
+          className="min-h-[44px] flex-1 rounded-xl border-2 border-[#1E293B] bg-[#E2E8F0] px-4 py-3 text-sm outline-none focus:border-[#0B5394]"
         />
-        <button className="rounded-full bg-[#0B5394] px-6 font-bold uppercase text-white hover:bg-[#083B6B]">
+        <button className="min-h-[44px] w-full rounded-full bg-[#0B5394] px-6 py-2.5 font-bold uppercase text-white hover:bg-[#083B6B] sm:w-auto">
           Lacak Kredit
         </button>
       </form>
@@ -68,8 +68,8 @@ export default function TrackingPage() {
       {message && <p className="text-center text-sm font-semibold text-emerald-700">{message}</p>}
       {app && (
         <div className="grid gap-6 lg:grid-cols-3">
-          <section className="rounded-2xl bg-[#D1D9E6] p-6 lg:col-span-2">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-400 pb-3">
+          <section className="rounded-2xl bg-[#D1D9E6] p-4 sm:p-6 lg:col-span-2">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-2 border-b border-slate-400 pb-3">
               <div>
                 <h2 className="text-lg font-extrabold text-[#0B5394]">{app.debtorName}</h2>
                 <p className="font-mono text-xs text-slate-700">{app.registrationNumber}</p>
@@ -104,7 +104,7 @@ export default function TrackingPage() {
               ))}
             </ol>
           </section>
-          <section className="rounded-2xl bg-[#D1D9E6] p-6">
+          <section className="rounded-2xl bg-[#D1D9E6] p-4 sm:p-6">
             <h2 className="mb-4 text-sm font-extrabold uppercase text-[#0B5394]">UPDATE PROSES / ACC</h2>
             <label className={labelCls}>
               STATUS
@@ -116,7 +116,7 @@ export default function TrackingPage() {
               NOTE
               <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={5} className={inputCls} />
             </label>
-            <button onClick={save} className="mt-5 w-full rounded-full bg-[#0B5394] py-2.5 text-sm font-extrabold uppercase text-white hover:bg-[#083B6B]">
+            <button onClick={save} className="mt-5 min-h-[44px] w-full rounded-full bg-[#0B5394] py-2.5 text-sm font-extrabold uppercase text-white hover:bg-[#083B6B]">
               SIMPAN / SELESAI
             </button>
           </section>
