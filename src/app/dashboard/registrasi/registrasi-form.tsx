@@ -1,9 +1,7 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CopyRegButton } from "@/components/ui/DataTable";
 
 export function RegistrasiForm({
   creditTypes,
@@ -17,8 +15,6 @@ export function RegistrasiForm({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [savedNumber, setSavedNumber] = useState("");
-  const [savedId, setSavedId] = useState("");
   const [plafondLabel, setPlafondLabel] = useState("");
   const nowLabel = new Intl.DateTimeFormat("id-ID", {
     day: "2-digit",
@@ -59,14 +55,8 @@ export function RegistrasiForm({
       setPending(false);
       return;
     }
-    setSavedNumber(data.registrationNumber);
-    setSavedId(data.id);
     toast.success(`Registrasi tersimpan: ${data.registrationNumber}`);
-    form.reset();
-    setPlafondLabel("");
-    form.querySelector<HTMLInputElement>('input[name="customerName"]')?.focus();
-    setPending(false);
-    router.refresh();
+    router.push(`/dashboard/registrasi/${data.id}/cetak-barcode`);
   }
 
   const rowCls = "grid grid-cols-1 gap-1.5 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-center sm:gap-5";
@@ -77,7 +67,7 @@ export function RegistrasiForm({
     <form onSubmit={submit} className="space-y-4">
       <div className={rowCls}>
         <span className={labelCls}>NO. REGIS</span>
-        <input readOnly value={savedNumber || nextRegistrationPreview} aria-label="Nomor registrasi berikutnya" className={`${inputCls} bg-slate-100 font-mono font-semibold text-slate-700`} />
+        <input readOnly value={nextRegistrationPreview} aria-label="Nomor registrasi berikutnya" className={`${inputCls} bg-slate-100 font-mono font-semibold text-slate-700`} />
       </div>
 
       <label className={rowCls}>
@@ -152,20 +142,12 @@ export function RegistrasiForm({
         <textarea name="note" rows={3} placeholder="Catatan tambahan (opsional)" className={inputCls} />
       </label>
 
-      {savedNumber && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 print:hidden">
-          <span>Tersimpan: {savedNumber}</span>
-          <CopyRegButton text={savedNumber} />
-          {savedId && <Link href={`/dashboard/registrasi/${savedId}/cetak-barcode`} className="font-bold text-[#0B5394] underline">Cetak Barcode</Link>}
-        </div>
-      )}
-
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
 
       <div className="grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-5 pt-2">
         <div className="hidden sm:block" />
         <button disabled={pending} className="min-h-[46px] w-full rounded-full bg-[#0B5394] px-10 py-2.5 text-sm font-extrabold uppercase text-white shadow-sm transition hover:bg-[#083B6B] disabled:opacity-50 sm:w-fit">
-          {pending ? "MENYIMPAN..." : "SIMPAN"}
+          {pending ? "MENYIMPAN..." : "SIMPAN & CETAK BARCODE"}
         </button>
       </div>
     </form>
