@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { KeyRound, UserRound } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { LogoutButton } from "./logout-button";
 import { SidebarNav, type NavItem } from "./sidebar-nav";
@@ -42,28 +42,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
       </aside>
       <div className="md:pl-64">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 px-3 py-2.5 shadow-xs backdrop-blur sm:gap-4 sm:px-5 sm:py-3 md:px-8">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 px-3 py-2.5 shadow-xs backdrop-blur md:hidden">
           <div className="flex min-w-0 items-center gap-2">
             <MobileNav items={pathItems} unitName={user.unitName} fullName={user.fullName} roleLabel={user.role.replaceAll("_", " ")} />
-            <Link href="/dashboard" className="flex min-w-0 items-center md:hidden">
-              <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={520} height={138} className="h-12 w-auto object-contain sm:h-16" priority />
+            <Link href="/dashboard" className="flex min-w-0 items-center">
+              <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={520} height={138} className="h-12 w-auto object-contain sm:h-14" priority />
             </Link>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <div className="hidden items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-1.5 sm:flex">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B5394]/10 text-[#0B5394]">
-                <UserRound className="h-4 w-4" />
-              </div>
-              <div className="leading-tight">
-                <div className="text-xs font-bold text-slate-800">{user.fullName}</div>
-                <div className="text-[10px] font-semibold uppercase text-[#0B5394]">{user.role.replaceAll("_", " ")} · {user.unitCode}</div>
-              </div>
-            </div>
-            <Link href="/dashboard/ganti-password" className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#0B5394] transition-all hover:bg-blue-50 sm:inline-flex">
-              <KeyRound className="h-3.5 w-3.5" />Ganti Password
-            </Link>
-            <LogoutButton compact />
-          </div>
+          <LogoutButton compact />
         </header>
         <main className="mx-auto max-w-[1500px] min-w-0 p-3 sm:p-4 md:p-7">{children}</main>
       </div>
