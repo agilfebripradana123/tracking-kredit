@@ -36,7 +36,8 @@ export default function TrackingPage() {
     e?.preventDefault();
     setError(""); setMessage("");
     const res = await fetch(`/api/applications/search?registration=${encodeURIComponent(number)}`);
-    const data = await res.json();
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : {};
     if (!res.ok) { setApp(null); setError(data.error || "Tidak ditemukan"); return; }
     setApp(data.application);
     setStatuses(data.statuses);
