@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { formatRupiah, formatWIB, getBadgeClass } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
@@ -19,7 +20,17 @@ type Status = { id: string; code: string; name: string; stage: number };
 type GateInfo = { hasAnalyst: boolean; hasCompliance: boolean; ready: boolean };
 
 export default function TrackingPage() {
-  const [number, setNumber] = useState("");
+  return (
+    <Suspense fallback={null}>
+      <TrackingPageContent />
+    </Suspense>
+  );
+}
+
+function TrackingPageContent() {
+  const searchParams = useSearchParams();
+  const initialReg = searchParams.get("registration") || "";
+  const [number, setNumber] = useState(initialReg);
   const [app, setApp] = useState<Application | null>(null);
   const [statuses, setStatuses] = useState<Status[]>([]);
   const [statusId, setStatusId] = useState("");
@@ -32,10 +43,12 @@ export default function TrackingPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  async function search(e?: React.FormEvent) {
+  async function search(e?: React.FormEvent, overrideNumber?: string) {
     e?.preventDefault();
+    const target = (overrideNumber ?? number).trim();
+    if (!target) return;
     setError(""); setMessage("");
-    const res = await fetch(`/api/applications/search?registration=${encodeURIComponent(number)}`);
+    const res = await fetch(`/api/applications/search?registration=${encodeURIComponent(target)}`);
     const text = await res.text();
     const data = text ? JSON.parse(text) : {};
     if (!res.ok) { setApp(null); setError(data.error || "Tidak ditemukan"); return; }
@@ -47,6 +60,14 @@ export default function TrackingPage() {
     setCanHandover(Boolean(data.canHandover));
     setUserRole(data.userRole || "");
   }
+
+  useEffect(() => {
+    if (initialReg) {
+      setNumber(initialReg);
+      void search(undefined, initialReg);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialReg]);
 
   const selectedStatus = statuses.find((s) => s.id === statusId);
   const blockedByGate = Boolean(selectedStatus && selectedStatus.stage >= 2 && !gate.ready);
