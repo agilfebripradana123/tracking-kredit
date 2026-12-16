@@ -68,7 +68,7 @@ export function RegistrasiForm({
     <form onSubmit={submit} className="space-y-4">
       <div className={rowCls}>
         <span className={labelCls}>NO. REGIS</span>
-        <input readOnly value={nextRegistrationPreview} aria-label="Nomor registrasi berikutnya" className={`${uiReadonlyInputCls} font-mono font-semibold`} />
+        <input readOnly value={nextRegistrationPreview} aria-label="Nomor registrasi berikutnya" className={`${uiReadonlyInputCls} font-mono`} />
       </div>
 
       <label className={rowCls}>
@@ -102,7 +102,7 @@ export function RegistrasiForm({
         <label htmlFor="tenorMonths" className={labelCls}>JANGKA WAKTU *</label>
         <div className="flex items-center gap-2">
           <input id="tenorMonths" name="tenorMonths" type="number" min={1} max={360} required placeholder="24" className={`${uiInputCls} max-w-[140px]`} />
-          <span className="text-xs font-extrabold uppercase text-[#0B5394]">BULAN</span>
+          <span className="text-xs font-medium uppercase text-[#0B5394]">BULAN</span>
         </div>
       </div>
 
@@ -115,7 +115,7 @@ export function RegistrasiForm({
         <span className={`${labelCls} sm:pt-3`}>KREDIT &amp; STATUS *</span>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-[11px] font-bold uppercase text-slate-700">Jenis Kredit</span>
+            <span className="mb-1 block text-[11px] font-normal uppercase text-slate-700">Jenis Kredit</span>
             <div className="relative">
               <select name="creditTypeId" required className={uiSelectCls}>
                 {creditTypes.map((ct) => (
@@ -126,7 +126,7 @@ export function RegistrasiForm({
             </div>
           </label>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-bold uppercase text-slate-700">Status</span>
+            <span className="mb-1 block text-[11px] font-normal uppercase text-slate-700">Status</span>
             <div className="relative">
               <select name="applicationCategoryId" required className={uiSelectCls}>
                 {applicationCategories.map((ac) => (
