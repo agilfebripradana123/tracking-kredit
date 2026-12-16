@@ -22,25 +22,6 @@ const UNITS = [
   { unitCodeNumber: "20", code: "KALIBAWANG", name: "Cabang Kalibawang", isHeadOffice: false },
 ] as const;
 
-const OPERATIONAL_ROLES: Array<{
-  role: Role;
-  prefix: string;
-  title: string;
-}> = [
-  { role: Role.CUSTOMER_SERVICE, prefix: "cs", title: "Customer Service" },
-  { role: Role.MARKETING, prefix: "marketing", title: "Marketing" },
-  { role: Role.KABAG_KREDIT, prefix: "kabag_kredit", title: "Kabag Kredit" },
-  { role: Role.KASUBBAG_ANALIS, prefix: "kasubbag_analis", title: "Kasubbag Analis" },
-  { role: Role.STAFF_ANALIS, prefix: "analis", title: "Staff Analis" },
-  { role: Role.PE_KEPATUHAN, prefix: "pe_kepatuhan", title: "PE Kepatuhan" },
-  { role: Role.ADMIN_JAMINAN, prefix: "admin_jaminan", title: "Admin Jaminan" },
-  { role: Role.ADMIN_LEGAL, prefix: "admin_legal", title: "Admin Legal" },
-  { role: Role.ADMIN_KREDIT, prefix: "admin_kredit", title: "Admin Kredit" },
-  { role: Role.KABAG_LEGAL, prefix: "kabag_legal", title: "Kabag Legal" },
-  { role: Role.DIREKSI, prefix: "direksi", title: "Direksi" },
-  { role: Role.KASUBBAG_PELAYANAN, prefix: "kasubbag_pelayanan", title: "Kasubbag Pelayanan" },
-];
-
 const CREDIT_TYPES = [
   {
     code: "KMK",
@@ -418,13 +399,7 @@ async function main() {
     });
   }
 
-  console.log("Seeding selesai! Default password seluruh akun: 12345678");
-  console.log("Contoh username per role:");
-  console.log("  SUPER_ADMIN        : admin");
-  console.log("  DIREKSI (Pusat)    : pimpinan, direksi_pusat");
-  for (const op of OPERATIONAL_ROLES) {
-    console.log(`  ${op.role.padEnd(18)} : ${op.prefix}_pusat, ${op.prefix}_kalikajar`);
-  }
+  console.log(`Seed produksi selesai: ${UNITS.length} unit, ${OFFICIAL_USERS.length} akun resmi, ${CREDIT_TYPES.length} jenis kredit, ${CREDIT_STATUSES.length} status. Default password: 12345678`);
 }
 
 main()

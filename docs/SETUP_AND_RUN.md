@@ -31,24 +31,27 @@ npm install -D prisma @types/bcryptjs tsx
 ### 3. Konfigurasi `.env`
 Buat file `.env` di root project:
 
+Production VPS memakai MySQL berikut:
+
 ```env
-DATABASE_URL="mysql://root:@localhost:3306/tracking_kredit_bw"
+DATABASE_URL="mysql://bpr-docker:dcsAaSsDd%233@51.79.175.186:3306/bpr-docker"
 JWT_SECRET="ganti-dengan-secret-minimal-32-karakter-acak"
 NEXT_PUBLIC_APP_NAME="Tracking Kredit BPR Bank Wonosobo"
 ```
-Pastikan service MySQL di XAMPP aktif dan database `tracking_kredit_bw` sudah dibuat (atau biarkan `prisma migrate dev` membuatnya).
+
+Untuk lokal, ganti `DATABASE_URL` ke MySQL/XAMPP lokal. Jangan commit `.env` karena berisi kredensial database.
 
 ### 4. Validasi, Migrasi Database & Seeding
 ```bash
 npx prisma validate
-npx prisma migrate dev --name init
-# Jika shadow database MySQL gagal, gunakan:
 npx prisma db push --skip-generate
+
+# Production (hanya master data wajib: 16 unit, 27 akun resmi, jenis & status kredit):
 npx tsx prisma/seed.ts
+
+# Testing lokal (opsional — tambah 24 transaksi dummy, JANGAN jalankan di production):
 npx tsx prisma/seed-dummy.ts
 npx tsx scripts/e2e-test.ts
-
-Database lokal berhasil diuji dengan `npx prisma db push --skip-generate` saat MySQL XAMPP aktif.
 ```
 
 ### 5. Jalankan Server Development
@@ -111,13 +114,11 @@ Semua akun hasil seeder menggunakan password default: **`12345678`**
 | `kadiv_operasional` | KEPALA DIVISI OPERASIONAL | `01 - PUSAT` | `DIREKSI` |
 | `admin` | ADMINISTRATOR | `01 - PUSAT` | `SUPER_ADMIN` |
 
-#### Akun Tambahan / Legacy di Database (Total 205 Akun)
-Selain 27 akun resmi di atas, database juga memiliki akun operasional per cabang dari seed sebelumnya (password default sama: **`12345678`**):
-- `pimpinan` (`DIREKSI`, `01 - PUSAT`)
-- Pola `{prefix}_{kode_unit_lowercase}` untuk 16 unit (`pusat`, `wonosobo_kota`, `mojotengah`, `kalikajar`, `kejajar`, `leksono`, `garung`, `kaliwiro`, `kertek`, `sapuran`, `selomerto`, `wadaslintang`, `watumalang`, `sukoharjo`, `kepil`, `kalibawang`) dengan prefix:
-  - `cs_`, `marketing_`, `kabag_kredit_`, `kasubbag_analis_`, `analis_`, `pe_kepatuhan_`, `admin_jaminan_`, `admin_legal_`, `admin_kredit_`, `kabag_legal_`, `direksi_`, `kasubbag_pelayanan_`
+Akun non-resmi/legacy tidak boleh ada di database production: `prisma/seed.ts` menghapus user di luar 27 akun resmi agar database production bersih.
 
 ### Data Demo & E2E
+
+> `seed-dummy.ts` khusus testing lokal. Jangan jalankan di production.
 
 Seeder dummy idempotent mengisi 24 pengajuan lintas 16 unit:
 
