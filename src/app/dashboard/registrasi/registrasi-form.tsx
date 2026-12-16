@@ -1,21 +1,25 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileDropzone, validateFiles } from "@/components/ui/FileDropzone";
+import { toast } from "sonner";
+import { CopyRegButton } from "@/components/ui/DataTable";
 
 export function RegistrasiForm({
   creditTypes,
   applicationCategories,
-  initialStatusName,
+  nextRegistrationPreview,
 }: {
   creditTypes: { id: string; name: string }[];
   applicationCategories: { id: string; name: string }[];
-  initialStatusName: string;
+  nextRegistrationPreview: string;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
+  const [savedNumber, setSavedNumber] = useState("");
+  const [savedId, setSavedId] = useState("");
+  const [plafondLabel, setPlafondLabel] = useState("");
   const nowLabel = new Intl.DateTimeFormat("id-ID", {
     day: "2-digit",
     month: "short",
@@ -24,29 +28,29 @@ export function RegistrasiForm({
     minute: "2-digit",
   }).format(new Date()) + " WIB";
 
+  function formatRibuan(value: string) {
+    return value.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fileError = validateFiles(files);
-    if (fileError) {
-      setError(fileError);
-      return;
-    }
     setPending(true);
     setError("");
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const plafondDigits = String(fd.get("plafond") ?? "").replace(/\D/g, "");
     const res = await fetch("/api/applications", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        debtorName: fd.get("debtorName"),
-        debtorAddress: fd.get("debtorAddress"),
-        debtorPhone: fd.get("debtorPhone"),
-        marketingPhone: fd.get("marketingPhone"),
-        plafond: Number(fd.get("plafond")),
+        customerName: fd.get("customerName"),
+        address: fd.get("address"),
+        plafond: plafondDigits,
         tenorMonths: Number(fd.get("tenorMonths")),
+        phoneNumber: fd.get("phoneNumber"),
         creditTypeId: fd.get("creditTypeId"),
         applicationCategoryId: fd.get("applicationCategoryId"),
-        note: fd.get("note"),
+        initialNote: fd.get("note"),
       }),
     });
     const data = await res.json();
@@ -55,95 +59,112 @@ export function RegistrasiForm({
       setPending(false);
       return;
     }
-    if (files.length > 0) {
-      const up = new FormData();
-      up.append("applicationId", data.id);
-      up.append("historyId", data.histories?.[0]?.id || "");
-      up.append("docType", "BERKAS_AWAL");
-      files.forEach((f) => up.append("files", f));
-      await fetch("/api/uploads", { method: "POST", body: up });
-    }
-    router.push(`/dashboard/registrasi/${data.id}/cetak-barcode`);
+    setSavedNumber(data.registrationNumber);
+    setSavedId(data.id);
+    toast.success(`Registrasi tersimpan: ${data.registrationNumber}`);
+    form.reset();
+    setPlafondLabel("");
+    setPending(false);
+    router.refresh();
   }
 
-  const inputCls = "mt-1 w-full rounded-lg border-2 border-[#1E293B] bg-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#0B5394]";
-  const labelCls = "block text-xs font-extrabold uppercase text-[#0B5394]";
+  const rowCls = "grid grid-cols-1 items-center gap-1 sm:grid-cols-[160px_1fr] sm:gap-3";
+  const labelCls = "text-xs font-extrabold uppercase text-[#0B5394]";
+  const inputCls = "min-h-[44px] w-full rounded-lg border-2 border-[#1E293B] bg-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#0B5394]";
 
   return (
-    <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
-      <label className={`${labelCls} md:col-span-2`}>
-        NO. REGIS
-        <input readOnly value="AUTO-GENERATE SAAT SIMPAN" className={`${inputCls} font-mono text-slate-500`} />
+    <form onSubmit={submit} className="space-y-4">
+      <div className={rowCls}>
+        <span className={labelCls}>NO. REGIS</span>
+        <input readOnly value={savedNumber || nextRegistrationPreview} aria-label="Nomor registrasi berikutnya" className={`${inputCls} font-mono text-slate-700`} />
+      </div>
+
+      <label className={rowCls}>
+        <span className={labelCls}>NAMA</span>
+        <input name="customerName" required className={inputCls} />
       </label>
-      <label className={`${labelCls} md:col-span-2`}>
-        NAMA
-        <input name="debtorName" required className={inputCls} />
+
+      <label className={rowCls}>
+        <span className={labelCls}>ALAMAT</span>
+        <textarea name="address" required rows={2} className={inputCls} />
       </label>
-      <label className={`${labelCls} md:col-span-2`}>
-        ALAMAT
-        <textarea name="debtorAddress" required rows={2} className={inputCls} />
-      </label>
-      <label className={labelCls}>
-        PLAFON (RP)
-        <input name="plafond" type="number" min={100000} required className={inputCls} />
-      </label>
-      <label className={labelCls}>
-        JANGKA WAKTU
-        <div className="mt-1 flex items-center gap-2">
-          <input name="tenorMonths" type="number" min={1} required className="w-full rounded-lg border-2 border-[#1E293B] bg-[#E2E8F0] px-3 py-2 text-sm outline-none focus:border-[#0B5394]" />
+
+      <div className={rowCls}>
+        <label htmlFor="plafond" className={labelCls}>PLAFON</label>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-bold text-slate-700">Rp</span>
+          <input
+            id="plafond"
+            name="plafond"
+            inputMode="numeric"
+            required
+            value={plafondLabel}
+            onChange={(e) => setPlafondLabel(formatRibuan(e.target.value))}
+            placeholder="Contoh: 25.000.000"
+            className={inputCls}
+          />
+        </div>
+      </div>
+
+      <div className={rowCls}>
+        <label htmlFor="tenorMonths" className={labelCls}>JANGKA WAKTU</label>
+        <div className="flex items-center gap-2">
+          <input id="tenorMonths" name="tenorMonths" type="number" min={1} required className={`${inputCls} max-w-[140px]`} />
           <span className="text-xs font-extrabold uppercase text-[#0B5394]">BULAN</span>
         </div>
-      </label>
-      <label className={labelCls}>
-        NO. HP DEBITUR
-        <input name="debtorPhone" required className={inputCls} />
-      </label>
-      <label className={labelCls}>
-        NO. HP MARKETING
-        <input name="marketingPhone" required className={inputCls} />
-      </label>
-      <label className={labelCls}>
-        JENIS KREDIT
-        <select name="creditTypeId" required className={inputCls}>
-          {creditTypes.map((ct) => (
-            <option key={ct.id} value={ct.id}>{ct.name}</option>
-          ))}
-        </select>
-      </label>
-      <label className={labelCls}>
-        KATEGORI PENGAJUAN
-        <select name="applicationCategoryId" required className={inputCls}>
-          {applicationCategories.map((ac) => (
-            <option key={ac.id} value={ac.id}>{ac.name}</option>
-          ))}
-        </select>
-      </label>
-      <label className={labelCls}>
-        TANGGAL
-        <input readOnly value={nowLabel} className={`${inputCls} text-slate-600`} />
-      </label>
-      <div className={`${labelCls} md:col-span-2`}>
-        <span className="mb-1.5 block">BERKAS KREDIT (PDF/JPG/PNG)</span>
-        <FileDropzone
-          files={files}
-          onChange={setFiles}
-          onRemove={(i) => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
-          onReset={() => setFiles([])}
-        />
       </div>
-      <label className={`${labelCls} md:col-span-2`}>
-        NOTE
-        <textarea name="note" rows={2} className={inputCls} />
+
+      <label className={rowCls}>
+        <span className={labelCls}>NO. HP</span>
+        <input name="phoneNumber" type="tel" required className={inputCls} />
       </label>
-      <label className={`${labelCls} md:col-span-2`}>
-        STATUS
-        <input readOnly value={initialStatusName} className={`${inputCls} text-slate-600`} />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className={`${labelCls} mb-1.5 block`}>JENIS KREDIT</span>
+          <select name="creditTypeId" required className={inputCls}>
+            {creditTypes.map((ct) => (
+              <option key={ct.id} value={ct.id}>{ct.name}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className={`${labelCls} mb-1.5 block`}>STATUS</span>
+          <select name="applicationCategoryId" required className={inputCls}>
+            {applicationCategories.map((ac) => (
+              <option key={ac.id} value={ac.id}>{ac.name}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className={rowCls}>
+        <span className={labelCls}>TANGGAL</span>
+        <input readOnly value={nowLabel} aria-label="Tanggal input otomatis" className={`${inputCls} text-slate-600`} />
+      </div>
+
+      <label className={rowCls}>
+        <span className={labelCls}>NOTE</span>
+        <textarea name="note" rows={3} className={inputCls} />
       </label>
-      {error && <p className="text-sm font-semibold text-red-700 md:col-span-2">{error}</p>}
-      <div className="flex flex-wrap gap-3 pt-2 md:col-span-2">
+
+      {savedNumber && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 print:hidden">
+          <span>Tersimpan: {savedNumber}</span>
+          <CopyRegButton text={savedNumber} />
+          {savedId && <Link href={`/dashboard/registrasi/${savedId}/cetak-barcode`} className="font-bold text-[#0B5394] underline">Cetak Barcode</Link>}
+        </div>
+      )}
+
+      {error && <p className="text-sm font-semibold text-red-700">{error}</p>}
+
+      <div className="flex flex-col gap-3 pt-2 sm:flex-row">
         <button disabled={pending} className="min-h-[44px] w-full rounded-full bg-[#0B5394] px-8 py-2.5 text-sm font-extrabold uppercase text-white hover:bg-[#083B6B] disabled:opacity-50 sm:w-auto">
-          {pending ? "MENYIMPAN..." : "SIMPAN & CETAK BARCODE"}
+          {pending ? "MENYIMPAN..." : "SIMPAN"}
         </button>
+        <Link href="/dashboard" className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border-2 border-[#0B5394] bg-white px-8 py-2.5 text-sm font-extrabold uppercase text-[#0B5394] hover:bg-blue-50 sm:w-auto">
+          SELESAI
+        </Link>
       </div>
     </form>
   );

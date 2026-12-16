@@ -71,8 +71,19 @@ export async function getPublicApplication(registrationNumber: string) {
   });
 }
 
+export async function getNextRegistrationPreview(unitId: string, unitCode: string) {
+  const now = new Date();
+  const last = await prisma.creditApplication.findFirst({
+    where: { unitId, regMonth: now.getMonth() + 1, regYear: now.getFullYear() },
+    orderBy: { sequenceNumber: "desc" },
+    select: { sequenceNumber: true },
+  });
+  const sequenceNumber = (last?.sequenceNumber ?? 0) + 1;
+  return `${String(sequenceNumber).padStart(3, "0")}/600557/${unitCode}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+}
+
 export async function createApplication(user: SessionPayload, input: {
-  debtorName: string; debtorAddress: string; debtorPhone: string; marketingPhone: string;
+  debtorName: string; debtorAddress: string; debtorPhone: string; marketingPhone?: string;
   plafond: number; tenorMonths: number; creditTypeId: string; applicationCategoryId?: string; note?: string;
 }) {
   if (user.role !== Role.CUSTOMER_SERVICE && user.role !== Role.SUPER_ADMIN) throw new Error("Role tidak berwenang membuat registrasi.");
@@ -83,7 +94,7 @@ export async function createApplication(user: SessionPayload, input: {
     const last = await tx.creditApplication.findFirst({ where: { unitId: unit.id, regMonth: now.getMonth() + 1, regYear: now.getFullYear() }, orderBy: { sequenceNumber: "desc" }, select: { sequenceNumber: true } });
     const sequenceNumber = (last?.sequenceNumber ?? 0) + 1;
     const registrationNumber = `${String(sequenceNumber).padStart(3, "0")}/600557/${unit.code}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
-    const application = await tx.creditApplication.create({ data: { registrationNumber, sequenceNumber, regMonth: now.getMonth() + 1, regYear: now.getFullYear(), debtorName: input.debtorName, debtorAddress: input.debtorAddress, debtorPhone: input.debtorPhone, marketingPhone: input.marketingPhone, plafond: input.plafond, tenorMonths: input.tenorMonths, unitId: user.unitId, creditTypeId: input.creditTypeId, applicationCategoryId: input.applicationCategoryId || null, currentStatusId: status.id, createdById: user.userId, histories: { create: { statusId: status.id, userId: user.userId, unitId: user.unitId, note: input.note } } }, include: applicationInclude });
+    const application = await tx.creditApplication.create({ data: { registrationNumber, sequenceNumber, regMonth: now.getMonth() + 1, regYear: now.getFullYear(), debtorName: input.debtorName, debtorAddress: input.debtorAddress, debtorPhone: input.debtorPhone, marketingPhone: input.marketingPhone || "", plafond: input.plafond, tenorMonths: input.tenorMonths, unitId: user.unitId, creditTypeId: input.creditTypeId, applicationCategoryId: input.applicationCategoryId || null, currentStatusId: status.id, createdById: user.userId, histories: { create: { statusId: status.id, userId: user.userId, unitId: user.unitId, note: input.note } } }, include: applicationInclude });
     return application;
   });
 }

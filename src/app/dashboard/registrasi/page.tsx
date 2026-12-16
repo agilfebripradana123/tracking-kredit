@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getNextRegistrationPreview } from "@/services/application.service";
 import { RegistrasiForm } from "./registrasi-form";
 
 export default async function RegistrasiPage() {
@@ -8,10 +9,10 @@ export default async function RegistrasiPage() {
   if (!user || (user.role !== "CUSTOMER_SERVICE" && user.role !== "SUPER_ADMIN")) {
     redirect("/dashboard");
   }
-  const [creditTypes, applicationCategories, statuses] = await Promise.all([
+  const [creditTypes, applicationCategories, nextRegistrationPreview] = await Promise.all([
     prisma.creditType.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
     prisma.applicationCategory.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
-    prisma.creditStatus.findMany({ where: { isActive: true, code: "REGISTRASI_BARU" } }),
+    getNextRegistrationPreview(user.unitId, user.unitCode),
   ]);
   return (
     <div className="mx-auto max-w-4xl">
@@ -22,7 +23,7 @@ export default async function RegistrasiPage() {
         <RegistrasiForm
           creditTypes={creditTypes}
           applicationCategories={applicationCategories}
-          initialStatusName={statuses[0]?.name || "Registrasi Baru (CS)"}
+          nextRegistrationPreview={nextRegistrationPreview}
         />
       </div>
     </div>
