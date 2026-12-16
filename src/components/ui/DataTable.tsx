@@ -1,7 +1,9 @@
 "use client";
-import { ArrowDown, ArrowUp, ArrowUpDown, Copy, Search, SearchX, X } from "lucide-react";
+import { useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, Copy, Search, SearchX, X } from "lucide-react";
 import { toast } from "sonner";
 import type { SortDirection } from "@/hooks/useTableControls";
+import { copyTextToClipboard } from "@/lib/clipboard";
 
 export function SortableHeader({ label, sortKey, activeKey, direction, onSort, align = "left" }: { label: string; sortKey: string; activeKey: string; direction: SortDirection; onSort: (key: string) => void; align?: "left" | "right" | "center" }) {
   const active = activeKey === sortKey;
@@ -33,9 +35,32 @@ export function TableToolbar({ query, onQueryChange, placeholder = "Cari data...
 }
 
 export function CopyRegButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+    const ok = await copyTextToClipboard(text);
+    if (!ok) {
+      toast.error("Gagal menyalin No. Register");
+      return;
+    }
+    setCopied(true);
+    toast.success(`Disalin: ${text}`);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
   return (
-    <button type="button" title="Salin No. Register" onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(text); toast.success(`Disalin: ${text}`); }} className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-blue-50 hover:text-[#0B5394]">
-      <Copy className="h-3.5 w-3.5" />
+    <button
+      type="button"
+      title={copied ? "Tersalin" : "Salin No. Register"}
+      aria-label={copied ? "Tersalin" : `Salin ${text}`}
+      onClick={handleCopy}
+      className={`inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-1 rounded-lg p-1.5 transition-colors ${
+        copied ? "bg-emerald-50 text-emerald-600" : "text-slate-400 hover:bg-blue-50 hover:text-[#0B5394]"
+      }`}
+    >
+      {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
     </button>
   );
 }
