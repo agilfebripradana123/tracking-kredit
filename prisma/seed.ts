@@ -4,22 +4,22 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 const UNITS = [
-  { unitCodeNumber: "01", code: "PUSAT", name: "Kantor Pusat", isHeadOffice: true },
-  { unitCodeNumber: "02", code: "WONOSOBO", name: "Cabang Wonosobo", isHeadOffice: false },
-  { unitCodeNumber: "03", code: "MOJOTENGAH", name: "Cabang Mojotengah", isHeadOffice: false },
-  { unitCodeNumber: "04", code: "KALIKAJAR", name: "Cabang Kalikajar", isHeadOffice: false },
-  { unitCodeNumber: "05", code: "KEJAJAR", name: "Cabang Kejajar", isHeadOffice: false },
-  { unitCodeNumber: "06", code: "LEKSONO", name: "Cabang Leksono", isHeadOffice: false },
-  { unitCodeNumber: "07", code: "GARUNG", name: "Cabang Garung", isHeadOffice: false },
-  { unitCodeNumber: "08", code: "KALIWIRO", name: "Cabang Kaliwiro", isHeadOffice: false },
-  { unitCodeNumber: "09", code: "KERTEK", name: "Cabang Kertek", isHeadOffice: false },
-  { unitCodeNumber: "10", code: "SAPURAN", name: "Cabang Sapuran", isHeadOffice: false },
-  { unitCodeNumber: "11", code: "SELOMERTO", name: "Cabang Selomerto", isHeadOffice: false },
-  { unitCodeNumber: "12", code: "WADASLINTANG", name: "Cabang Wadaslintang", isHeadOffice: false },
-  { unitCodeNumber: "17", code: "WATUMALANG", name: "Cabang Watumalang", isHeadOffice: false },
-  { unitCodeNumber: "18", code: "SUKOHARJO", name: "Cabang Sukoharjo", isHeadOffice: false },
-  { unitCodeNumber: "19", code: "KEPIL", name: "Cabang Kepil", isHeadOffice: false },
-  { unitCodeNumber: "20", code: "KALIBAWANG", name: "Cabang Kalibawang", isHeadOffice: false },
+  { unitCodeNumber: "01", code: "PST", csUser: "cs_pusat", name: "Kantor Pusat", isHeadOffice: true },
+  { unitCodeNumber: "02", code: "WSB", csUser: "cs_wonosobo", name: "Cabang Wonosobo", isHeadOffice: false },
+  { unitCodeNumber: "03", code: "MJT", csUser: "cs_mojotengah", name: "Cabang Mojotengah", isHeadOffice: false },
+  { unitCodeNumber: "04", code: "KLKJ", csUser: "cs_kalikajar", name: "Cabang Kalikajar", isHeadOffice: false },
+  { unitCodeNumber: "05", code: "KJJ", csUser: "cs_kejajar", name: "Cabang Kejajar", isHeadOffice: false },
+  { unitCodeNumber: "06", code: "LKS", csUser: "cs_leksono", name: "Cabang Leksono", isHeadOffice: false },
+  { unitCodeNumber: "07", code: "GRG", csUser: "cs_garung", name: "Cabang Garung", isHeadOffice: false },
+  { unitCodeNumber: "08", code: "KLW", csUser: "cs_kaliwiro", name: "Cabang Kaliwiro", isHeadOffice: false },
+  { unitCodeNumber: "09", code: "KRT", csUser: "cs_kertek", name: "Cabang Kertek", isHeadOffice: false },
+  { unitCodeNumber: "10", code: "SPR", csUser: "cs_sapuran", name: "Cabang Sapuran", isHeadOffice: false },
+  { unitCodeNumber: "11", code: "SLM", csUser: "cs_selomerto", name: "Cabang Selomerto", isHeadOffice: false },
+  { unitCodeNumber: "12", code: "WDS", csUser: "cs_wadaslintang", name: "Cabang Wadaslintang", isHeadOffice: false },
+  { unitCodeNumber: "17", code: "WTM", csUser: "cs_watumalang", name: "Cabang Watumalang", isHeadOffice: false },
+  { unitCodeNumber: "18", code: "SKHJ", csUser: "cs_sukoharjo", name: "Cabang Sukoharjo", isHeadOffice: false },
+  { unitCodeNumber: "19", code: "KPL", csUser: "cs_kepil", name: "Cabang Kepil", isHeadOffice: false },
+  { unitCodeNumber: "20", code: "KLBW", csUser: "cs_kalibawang", name: "Cabang Kalibawang", isHeadOffice: false },
 ] as const;
 
 const CREDIT_TYPES = [
@@ -288,47 +288,54 @@ async function main() {
   // 1. Seed 16 Units
   const unitMap = new Map<string, string>();
   for (const unit of UNITS) {
-    const upserted = await prisma.unit.upsert({
-      where: { code: unit.code },
-      update: {
-        unitCodeNumber: unit.unitCodeNumber,
-        name: unit.name,
-        bankCode: "600557",
-        isHeadOffice: unit.isHeadOffice,
-        isActive: true,
-      },
-      create: {
-        unitCodeNumber: unit.unitCodeNumber,
-        code: unit.code,
-        name: unit.name,
-        bankCode: "600557",
-        isHeadOffice: unit.isHeadOffice,
-        isActive: true,
-      },
+    const existing = await prisma.unit.findFirst({
+      where: { OR: [{ code: unit.code }, { unitCodeNumber: unit.unitCodeNumber }] },
     });
-    unitMap.set(unit.code, upserted.id);
+    const saved = existing
+      ? await prisma.unit.update({
+          where: { id: existing.id },
+          data: {
+            unitCodeNumber: unit.unitCodeNumber,
+            code: unit.code,
+            name: unit.name,
+            bankCode: "600557",
+            isHeadOffice: unit.isHeadOffice,
+            isActive: true,
+          },
+        })
+      : await prisma.unit.create({
+          data: {
+            unitCodeNumber: unit.unitCodeNumber,
+            code: unit.code,
+            name: unit.name,
+            bankCode: "600557",
+            isHeadOffice: unit.isHeadOffice,
+            isActive: true,
+          },
+        });
+    unitMap.set(unit.code, saved.id);
   }
 
-  const pusatId = unitMap.get("PUSAT")!;
+  const pusatId = unitMap.get("PST")!;
 
   const OFFICIAL_USERS: Array<{ username: string; fullName: string; role: Role; unitCode: string }> = [
     ...UNITS.map((u) => ({
-      username: `cs_${u.code.toLowerCase()}`,
-      fullName: `CS ${u.code}`,
+      username: u.csUser,
+      fullName: u.name.replace("Kantor ", "CS ").replace("Cabang ", "CS ").toUpperCase(),
       role: Role.CUSTOMER_SERVICE,
       unitCode: u.code,
     })),
-    { username: "kasubbag_analis", fullName: "KASUBBAG ANALIS", role: Role.KASUBBAG_ANALIS, unitCode: "PUSAT" },
-    { username: "staff_analis_1", fullName: "STAFF ANALIS 1", role: Role.STAFF_ANALIS, unitCode: "PUSAT" },
-    { username: "staff_analis_2", fullName: "STAFF ANALIS 2", role: Role.STAFF_ANALIS, unitCode: "PUSAT" },
-    { username: "staff_analis_3", fullName: "STAFF ANALIS 3", role: Role.STAFF_ANALIS, unitCode: "PUSAT" },
-    { username: "pe_kepatuhan", fullName: "PE KEPATUHAN", role: Role.PE_KEPATUHAN, unitCode: "PUSAT" },
-    { username: "kasubbag_legal_adm", fullName: "KASUBBAG LEGAL DAN ADM", role: Role.KABAG_LEGAL, unitCode: "PUSAT" },
-    { username: "staff_jaminan", fullName: "STAFF JAMINAN", role: Role.ADMIN_JAMINAN, unitCode: "PUSAT" },
-    { username: "staff_berkas_kredit", fullName: "STAFF BERKAS KREDIT", role: Role.ADMIN_KREDIT, unitCode: "PUSAT" },
-    { username: "staff_legal", fullName: "STAFF LEGAL", role: Role.ADMIN_LEGAL, unitCode: "PUSAT" },
-    { username: "kadiv_operasional", fullName: "KEPALA DIVISI OPERASIONAL", role: Role.DIREKSI, unitCode: "PUSAT" },
-    { username: "admin", fullName: "ADMINISTRATOR", role: Role.SUPER_ADMIN, unitCode: "PUSAT" },
+    { username: "kasubbag_analis", fullName: "KASUBBAG ANALIS", role: Role.KASUBBAG_ANALIS, unitCode: "PST" },
+    { username: "staff_analis_1", fullName: "STAFF ANALIS 1", role: Role.STAFF_ANALIS, unitCode: "PST" },
+    { username: "staff_analis_2", fullName: "STAFF ANALIS 2", role: Role.STAFF_ANALIS, unitCode: "PST" },
+    { username: "staff_analis_3", fullName: "STAFF ANALIS 3", role: Role.STAFF_ANALIS, unitCode: "PST" },
+    { username: "pe_kepatuhan", fullName: "PE KEPATUHAN", role: Role.PE_KEPATUHAN, unitCode: "PST" },
+    { username: "kasubbag_legal_adm", fullName: "KASUBBAG LEGAL DAN ADM", role: Role.KABAG_LEGAL, unitCode: "PST" },
+    { username: "staff_jaminan", fullName: "STAFF JAMINAN", role: Role.ADMIN_JAMINAN, unitCode: "PST" },
+    { username: "staff_berkas_kredit", fullName: "STAFF BERKAS KREDIT", role: Role.ADMIN_KREDIT, unitCode: "PST" },
+    { username: "staff_legal", fullName: "STAFF LEGAL", role: Role.ADMIN_LEGAL, unitCode: "PST" },
+    { username: "kadiv_operasional", fullName: "KEPALA DIVISI OPERASIONAL", role: Role.DIREKSI, unitCode: "PST" },
+    { username: "admin", fullName: "ADMINISTRATOR", role: Role.SUPER_ADMIN, unitCode: "PST" },
   ];
 
   for (const u of OFFICIAL_USERS) {

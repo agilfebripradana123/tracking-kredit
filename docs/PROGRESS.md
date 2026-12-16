@@ -72,6 +72,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Responsive mobile (360px–768px): sidebar desktop disembunyikan di mobile, `src/app/dashboard/mobile-nav.tsx` dan `src/components/ui/TableScroll.tsx` ditambahkan, topbar dashboard tidak meluber, toolbar/pagination tabel dan tombol aksi utama bertumpuk di layar kecil, seluruh `<table>` dapat di-scroll horizontal, serta halaman publik/login/registrasi/tracking memakai sentuhan `44px` dan padding aman.
 - Perbaikan bug mobile nav: drawer dirender via portal ke `document.body` (menghindari sticky/stacking context topbar), ditutup otomatis saat route berubah, tombol `Escape`, dan scroll body dikunci selama drawer terbuka.
 - Master `CreditType` diperbarui menjadi 8 produk resmi (`UMUM`, `KELOMPOK`, `PEGAWAI`, `PERANGKAT DESA`, `KKB`, `KRETAMAS`, `YARNEN`, `BERUMROH`), model baru `ApplicationCategory` dengan 5 kategori (`BARU`, `TOP UP`, `RESTRUKTURISASI`, `ADENDUM JAMINAN`, `ADENDUM JANGKA WAKTU`) ditampilkan di Data Master, registrasi, riwayat, tracking internal, dan tracking publik. Input berkas registrasi diganti dropzone dengan daftar file, ukuran, validasi format/10 MB, serta tombol hapus per file/reset.
+- Format nomor registrasi diperbarui menjadi `{SEQ}/600557/{UNIT}/{MM}/{YYYY}` dengan singkatan resmi 16 unit (`PST`, `WSB`, `MJT`, `KLKJ`, `KJJ`, `LKS`, `GRG`, `KLW`, `KRT`, `SPR`, `SLM`, `WDS`, `WTM`, `SKHJ`, `KPL`, `KLBW`).
 
 ---
 

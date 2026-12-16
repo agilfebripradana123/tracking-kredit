@@ -2,7 +2,7 @@ import { PrismaClient, Role } from "@prisma/client";
 
 const prisma = new PrismaClient();
 const DEMO_PREFIX = "DEMO-";
-const units = ["PUSAT", "WONOSOBO", "MOJOTENGAH", "KALIKAJAR", "KEJAJAR", "LEKSONO", "GARUNG", "KALIWIRO", "KERTEK", "SAPURAN", "SELOMERTO", "WADASLINTANG", "WATUMALANG", "SUKOHARJO", "KEPIL", "KALIBAWANG"];
+const units = ["PST", "WSB", "MJT", "KLKJ", "KJJ", "LKS", "GRG", "KLW", "KRT", "SPR", "SLM", "WDS", "WTM", "SKHJ", "KPL", "KLBW"];
 const roleFor: Record<string, Role> = {
   REGISTRASI_BARU: Role.CUSTOMER_SERVICE, PERMINTAAN_SLIK: Role.MARKETING, SLIK_BERMASALAH: Role.MARKETING,
   VERIFIKASI_KABAG_KREDIT: Role.KABAG_KREDIT, MULAI_ANALISA: Role.KASUBBAG_ANALIS, PROSES_ANALISA: Role.STAFF_ANALIS,
@@ -28,7 +28,7 @@ async function main() {
   const users = await prisma.user.findMany({ where: { unitId: { in: unitRows.map((u) => u.id) } }, include: { unit: true } });
   const status = new Map(statusRows.map((s) => [s.code, s]));
   const unit = new Map(unitRows.map((u) => [u.code, u]));
-  const user = (u: string, role: Role) => users.find((x) => x.unit.code === u && x.role === role) ?? users.find((x) => x.unit.code === "PUSAT" && x.role === role) ?? users.find((x) => x.role === role) ?? users[0];
+  const user = (u: string, role: Role) => users.find((x) => x.unit.code === u && x.role === role) ?? users.find((x) => x.unit.code === "PST" && x.role === role) ?? users.find((x) => x.role === role) ?? users[0];
   await prisma.creditDocument.deleteMany({ where: { fileName: { startsWith: DEMO_PREFIX } } });
   await prisma.creditHistory.deleteMany({ where: { application: { registrationNumber: { startsWith: DEMO_PREFIX } } } });
   await prisma.creditApplication.deleteMany({ where: { registrationNumber: { startsWith: DEMO_PREFIX } } });
@@ -39,7 +39,7 @@ async function main() {
   }));
   for (let i = 0; i < records.length; i++) {
     const r = records[i]; const u = unit.get(r.unit)!; const cs = user(r.unit, Role.CUSTOMER_SERVICE); const list = r.kind === "complete" ? paths.complete : r.kind === "rejected" ? paths.rejected : r.kind === "normal" ? paths.normal : r.kind === "special" ? ["REGISTRASI_BARU", "PERMINTAAN_SLIK", i % 2 ? "KONFIRMASI_MARKETING_DOKUMEN" : "SLIK_BERMASALAH"] : ["REGISTRASI_BARU", "PERMINTAAN_SLIK", "VERIFIKASI_KABAG_KREDIT", ["PROSES_ANALISA", "ASSESSMENT_KEPATUHAN", "PEMERIKSAAN_JAMINAN", "HITUNG_BIAYA_NOTARIS", "VERIFIKASI_KABAG_LEGAL", "PROSES_TTD_DIREKSI"][i % 6]];
-    const number = `${DEMO_PREFIX}${String(i + 1).padStart(3, "0")}/${u.code}/600557/12/2026`;
+    const number = `${DEMO_PREFIX}${String(i + 1).padStart(3, "0")}/600557/${u.code}/12/2026`;
     const createdAt = new Date(Date.now() - (r.kind === "stuck" ? 120 : i + 2) * 3600000);
     const app = await prisma.creditApplication.create({ data: { registrationNumber: number, sequenceNumber: 900 + i, regMonth: 12, regYear: 2026, debtorName: r.name, debtorAddress: r.address, debtorPhone: `0812${String(10000000 + i)}`, marketingPhone: `0813${String(20000000 + i)}`, plafond: r.plafond, tenorMonths: r.tenor, unitId: u.id, creditTypeId: type.id, currentStatusId: status.get(list[list.length - 1])!.id, createdById: cs.id, lastActionAt: new Date(Date.now() - (r.kind === "stuck" ? 120 : 1) * 3600000), createdAt } });
     for (let j = 0; j < list.length; j++) { const s = status.get(list[j])!; const actor = user(r.unit, roleFor[s.code] ?? Role.CUSTOMER_SERVICE); const history = await prisma.creditHistory.create({ data: { applicationId: app.id, statusId: s.id, userId: actor.id, unitId: u.id, note: r.kind === "stuck" && j === list.length - 1 ? ["Menunggu kelengkapan SHM asli dari debitur", "Menunggu jadwal TTD Direktur Operasional", "Menunggu hasil appraisal jaminan"][i % 3] : r.kind === "rejected" && j === list.length - 1 ? "Ditolak karena rasio kemampuan bayar tidak memenuhi ketentuan." : `Verifikasi tahap ${j + 1} selesai oleh ${actor.fullName}.`, createdAt: new Date(createdAt.getTime() + j * 3600000) } }); if (j === 0 || j === list.length - 1 || j % 4 === 0) await prisma.creditDocument.create({ data: { applicationId: app.id, historyId: history.id, docType: j === 1 ? "SLIK" : j > 10 ? "SPPK" : "BERKAS_AWAL", fileName: `${DEMO_PREFIX}${i + 1}-${j + 1}.pdf`, fileUrl: `/uploads/berkas/${DEMO_PREFIX}${i + 1}-${j + 1}.pdf`, uploadedById: actor.id } }); }

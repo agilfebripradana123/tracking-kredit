@@ -37,7 +37,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
                       id="registration"
                       name="registration"
                       defaultValue={registration}
-                      placeholder="Contoh: 001/PUSAT/600557/12/2026"
+                      placeholder="Contoh: 001/600557/PST/12/2026"
                       autoComplete="off"
                       required
                       autoFocus
@@ -48,7 +48,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
                     Tampilkan status
                   </button>
                 </div>
-                <p className="text-xs leading-relaxed text-slate-500">Nomor ada di bukti registrasi cabang, dengan format urut/unit/kode bank/bulan/tahun.</p>
+                <p className="text-xs leading-relaxed text-slate-500">Nomor ada di bukti registrasi cabang, dengan format urut/600557/unit/bulan/tahun.</p>
               </form>
 
               {registration !== undefined && !registration.trim() && (

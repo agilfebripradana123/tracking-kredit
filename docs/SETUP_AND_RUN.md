@@ -127,7 +127,7 @@ npx tsx prisma/seed-dummy.ts
 npx tsx scripts/e2e-test.ts
 ```
 
-Contoh nomor: `DEMO-001/PUSAT/600557/12/2026`, `DEMO-002/KALIKAJAR/600557/12/2026`, `DEMO-003/KERTEK/600557/12/2026`. Data demo memakai prefix `DEMO-` dan aman dihapus/dibuat ulang oleh seeder.
+Contoh nomor: `DEMO-001/600557/PST/12/2026`, `DEMO-002/600557/KLKJ/12/2026`, `DEMO-003/600557/KRT/12/2026`. Data demo memakai prefix `DEMO-` dan aman dihapus/dibuat ulang oleh seeder.
 
 ---
 
