@@ -4,7 +4,7 @@ import { formatRupiah, formatWIB, getBadgeClass } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { CopyRegButton } from "@/components/ui/DataTable";
-import { uiDangerBtnCls, uiInputCls, uiLabelCls, uiPrimaryBtnCls, uiSecondaryBtnCls, uiSelectCls, uiSuccessBtnCls, uiTextareaCls } from "@/components/ui/FormPrimitives";
+import { uiInputCls, uiLabelCls, uiPrimaryBtnCls, uiSecondaryBtnCls } from "@/components/ui/FormPrimitives";
 
 type Application = {
   id: string; registrationNumber: string; debtorName: string; debtorAddress: string;
@@ -201,7 +201,7 @@ export default function TrackingPage() {
             )}
             <label className={labelCls}>
               STATUS
-              <select value={statusId} onChange={(e) => setStatusId(e.target.value)} className={uiSelectCls}>
+              <select value={statusId} onChange={(e) => setStatusId(e.target.value)} className={inputCls}>
                 {statuses.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </label>
@@ -212,7 +212,7 @@ export default function TrackingPage() {
                 onChange={(e) => setNote(e.target.value)}
                 rows={4}
                 placeholder="Tulis catatan atau alasan penolakan..."
-                className={uiTextareaCls}
+                className={inputCls}
               />
             </label>
             {userRole === "KASUBBAG_ANALIS" && (kasubbagLanjut || kasubbagTolak) && (
@@ -233,7 +233,7 @@ export default function TrackingPage() {
                     type="button"
                     disabled={submitting || !canProcess || !note.trim()}
                     onClick={() => submitStatus(kasubbagTolak.id, true)}
-                    className={uiDangerBtnCls}
+                    className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
                   >
                     Ditolak (Wajib Isi Note)
                   </button>
@@ -262,7 +262,7 @@ export default function TrackingPage() {
                   type="button"
                   disabled={submitting}
                   onClick={handleHandover}
-                  className={uiSuccessBtnCls}
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-emerald-600 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
                 >
                   Lanjut Proses (Serah Terima)
                 </button>

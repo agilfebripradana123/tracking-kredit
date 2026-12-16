@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Lock, User } from "lucide-react";
 import { toast } from "sonner";
-import { uiInputCls, uiPrimaryBtnCls } from "@/components/ui/FormPrimitives";
 
 export function LoginForm() {
   const router = useRouter();
@@ -36,7 +35,7 @@ export function LoginForm() {
             name="username"
             required
             placeholder="Masukkan username"
-            className={`${uiInputCls} pl-10 pr-4`}
+            className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition-all focus:border-[#0B5394] focus:bg-white focus:ring-2 focus:ring-blue-100"
           />
         </div>
       </label>
@@ -49,7 +48,7 @@ export function LoginForm() {
             required
             type={show ? "text" : "password"}
             placeholder="Masukkan password"
-            className={`${uiInputCls} pl-10 pr-11`}
+            className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-11 text-sm text-slate-900 outline-none transition-all focus:border-[#0B5394] focus:bg-white focus:ring-2 focus:ring-blue-100"
           />
           <button
             type="button"
@@ -66,7 +65,7 @@ export function LoginForm() {
       </label>
       <button
         disabled={pending}
-        className={`${uiPrimaryBtnCls} w-full uppercase tracking-wider`}
+        className="min-h-[44px] w-full rounded-xl bg-[#0B5394] py-3 text-sm font-bold uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#083B6B] disabled:opacity-50"
       >
         {pending ? "Memproses..." : "Login"}
       </button>
