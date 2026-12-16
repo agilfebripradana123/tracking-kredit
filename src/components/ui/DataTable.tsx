@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Check, Copy, Search, SearchX, X } from
 import { toast } from "sonner";
 import type { SortDirection } from "@/hooks/useTableControls";
 import { copyTextToClipboard } from "@/lib/clipboard";
+import { uiInputCls } from "@/components/ui/FormPrimitives";
 
 export function SortableHeader({ label, sortKey, activeKey, direction, onSort, align = "left" }: { label: string; sortKey: string; activeKey: string; direction: SortDirection; onSort: (key: string) => void; align?: "left" | "right" | "center" }) {
   const active = activeKey === sortKey;
@@ -22,8 +23,8 @@ export function TableToolbar({ query, onQueryChange, placeholder = "Cari data...
   return (
     <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <div className="relative sm:min-w-[240px] sm:max-w-xs sm:flex-1">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <input value={query} onChange={(e) => onQueryChange(e.target.value)} placeholder={placeholder} className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-sm outline-none focus:border-[#0B5394] focus:bg-white" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <input value={query} onChange={(e) => onQueryChange(e.target.value)} placeholder={placeholder} className={`${uiInputCls} pl-10 pr-8`} />
         {query && <button type="button" onClick={() => onQueryChange("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"><X className="h-4 w-4" /></button>}
       </div>
       <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">

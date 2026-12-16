@@ -79,6 +79,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Komponen UI diseragamkan di 5 menu utama (`Register Masuk`, `Register Baru`, `Tracking Berkas Kredit`, `Riwayat Register Kredit`, `Master Data`) menggunakan `PageHeader`, `SectionCard`, `FilterToolbar`, `StatusBadge`, dan `FormPrimitives`.
 - Pembaruan sistem alur & tracking: validasi ketat tombol `Simpan Note` (`trim`, `disabled`, loading lock), kotak `Note` wrap aman (`overflow-wrap:anywhere`), opsi keputusan khusus `KASUBBAG_ANALIS` (`Dilanjutkan Assessment Kepatuhan` & `Ditolak` wajib note), guardrail wajib Usulan Analis & Assessment Kepatuhan sebelum Tahap 2+, gerbang `Lanjut Proses` (`handoverReady`) antar bagian, tombol copy di `/dashboard/tracking`, dan Export Excel `.xlsx` di `/dashboard/riwayat`.
 - Standar form dipusatkan: seluruh input utama memakai `h-11`, `rounded-xl`, `border-2 border-slate-300`, `font-semibold`, focus biru `#0B5394`, readonly state seragam, dan seluruh tombol aksi utama memakai biru korporat `#0B5394` dengan hover `#083B6B`.
+- Input pencarian `TableToolbar` diseragamkan ke `uiInputCls` (`pl-10 pr-8`) dan sidebar desktop dikunci `md:fixed md:inset-y-0 md:left-0 md:w-64 h-dvh` dengan `md:pl-64` pada konten utama.
 
 ---
 
