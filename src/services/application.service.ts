@@ -110,14 +110,74 @@ export async function addApplicationNote(user: SessionPayload, applicationId: st
   });
 }
 
+export function checkAnalystAndCompliance(
+  histories: { status: { code: string; allowedRole: Role } }[],
+) {
+  const hasAnalyst = histories.some(
+    (h) =>
+      h.status.allowedRole === Role.STAFF_ANALIS ||
+      (h.status.allowedRole === Role.KASUBBAG_ANALIS && h.status.code !== "KEPUTUSAN_DITOLAK"),
+  );
+  const hasCompliance = histories.some((h) => h.status.allowedRole === Role.PE_KEPATUHAN);
+  return { hasAnalyst, hasCompliance, ready: hasAnalyst && hasCompliance };
+}
+
+export async function handoverApplication(user: SessionPayload, applicationId: string) {
+  const application = await prisma.creditApplication.findFirst({
+    where: { id: applicationId, ...scope(user) },
+    include: { currentStatus: true },
+  });
+  if (!application) throw new Error("Pengajuan tidak ditemukan atau di luar unit Anda.");
+  if (user.role !== Role.SUPER_ADMIN && application.currentStatus.allowedRole !== user.role) {
+    throw new Error("Hanya bagian yang sedang memegang berkas yang dapat menekan Lanjut Proses.");
+  }
+  return prisma.$transaction(async (tx) => {
+    await tx.creditApplication.update({
+      where: { id: application.id },
+      data: { handoverReady: true, lastActionAt: new Date() },
+    });
+    return tx.creditHistory.create({
+      data: {
+        applicationId: application.id,
+        statusId: application.currentStatusId,
+        userId: user.userId,
+        unitId: user.unitId,
+        note: "Serah terima / Lanjut Proses ke bagian berikutnya",
+      },
+    });
+  });
+}
+
 export async function updateApplicationStatus(user: SessionPayload, applicationId: string, statusId: string, note?: string) {
-  const application = await prisma.creditApplication.findFirst({ where: { id: applicationId, ...scope(user) } });
+  const application = await prisma.creditApplication.findFirst({
+    where: { id: applicationId, ...scope(user) },
+    include: { currentStatus: true, histories: { include: { status: true } } },
+  });
   if (!application) throw new Error("Pengajuan tidak ditemukan atau di luar unit Anda.");
   const status = await prisma.creditStatus.findFirst({ where: { id: statusId, isActive: true } });
   if (!status) throw new Error("Status tidak valid.");
   if (user.role !== Role.SUPER_ADMIN && status.allowedRole !== user.role) throw new Error("Role tidak berwenang memilih status ini.");
+  if (
+    user.role !== Role.SUPER_ADMIN &&
+    application.currentStatus.allowedRole !== user.role &&
+    !application.handoverReady
+  ) {
+    throw new Error("Menunggu serah terima / Lanjut Proses dari bagian sebelumnya.");
+  }
+  if (status.code === "KEPUTUSAN_DITOLAK" && !note?.trim()) {
+    throw new Error("Alasan penolakan wajib diisi pada kolom Note.");
+  }
+  if (status.stage >= 2) {
+    const gate = checkAnalystAndCompliance(application.histories);
+    if (!gate.ready) {
+      throw new Error("Proses kredit belum dapat dilanjutkan karena Usulan Analis dan/atau Assessment Kepatuhan belum lengkap.");
+    }
+  }
   return prisma.$transaction(async (tx) => {
-    await tx.creditApplication.update({ where: { id: application.id }, data: { currentStatusId: status.id, lastActionAt: new Date() } });
+    await tx.creditApplication.update({
+      where: { id: application.id },
+      data: { currentStatusId: status.id, handoverReady: false, lastActionAt: new Date() },
+    });
     return tx.creditHistory.create({ data: { applicationId: application.id, statusId: status.id, userId: user.userId, unitId: user.unitId, note } });
   });
 }

@@ -3,24 +3,32 @@ import { useState } from "react";
 import { formatRupiah, formatWIB, getBadgeClass } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
+import { CopyRegButton } from "@/components/ui/DataTable";
 import { uiInputCls, uiLabelCls, uiPrimaryBtnCls, uiSecondaryBtnCls } from "@/components/ui/FormPrimitives";
 
 type Application = {
   id: string; registrationNumber: string; debtorName: string; debtorAddress: string;
   debtorPhone: string; marketingPhone: string; plafond: string | number; tenorMonths: number;
+  handoverReady: boolean;
   unit: { name: string }; creditType: { name: string }; applicationCategory?: { name: string } | null;
-  currentStatus: { id: string; name: string; badgeColor: string };
+  currentStatus: { id: string; code: string; name: string; stage: number; badgeColor: string; allowedRole: string };
   histories: { id: string; createdAt: string; note: string | null; status: { name: string }; user: { fullName: string; role: string }; unit: { name: string } }[];
   documents: { id: string; fileName: string; fileUrl: string }[];
 };
-type Status = { id: string; name: string };
+type Status = { id: string; code: string; name: string; stage: number };
+type GateInfo = { hasAnalyst: boolean; hasCompliance: boolean; ready: boolean };
 
 export default function TrackingPage() {
   const [number, setNumber] = useState("");
   const [app, setApp] = useState<Application | null>(null);
   const [statuses, setStatuses] = useState<Status[]>([]);
   const [statusId, setStatusId] = useState("");
+  const [gate, setGate] = useState<GateInfo>({ hasAnalyst: false, hasCompliance: false, ready: false });
+  const [canProcess, setCanProcess] = useState(true);
+  const [canHandover, setCanHandover] = useState(false);
+  const [userRole, setUserRole] = useState("");
   const [note, setNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -30,39 +38,91 @@ export default function TrackingPage() {
     const res = await fetch(`/api/applications/search?registration=${encodeURIComponent(number)}`);
     const data = await res.json();
     if (!res.ok) { setApp(null); setError(data.error || "Tidak ditemukan"); return; }
-    setApp(data.application); setStatuses(data.statuses); setStatusId(data.statuses[0]?.id || "");
+    setApp(data.application);
+    setStatuses(data.statuses);
+    setStatusId(data.statuses[0]?.id || "");
+    setGate(data.gate || { hasAnalyst: false, hasCompliance: false, ready: false });
+    setCanProcess(Boolean(data.canProcess));
+    setCanHandover(Boolean(data.canHandover));
+    setUserRole(data.userRole || "");
   }
 
-  async function save() {
-    if (!app || !statusId) return;
-    const res = await fetch(`/api/applications/${app.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ statusId, note }),
-    });
-    const data = await res.json();
-    if (!res.ok) { setError(data.error); return; }
-    setMessage("Status berhasil diperbarui.");
-    await search();
-    setNote("");
+  const selectedStatus = statuses.find((s) => s.id === statusId);
+  const blockedByGate = Boolean(selectedStatus && selectedStatus.stage >= 2 && !gate.ready);
+
+  async function submitStatus(targetStatusId: string, requireNote = false) {
+    if (!app || !targetStatusId || submitting) return;
+    if (requireNote && !note.trim()) {
+      setError("Alasan penolakan wajib diisi pada kolom Note.");
+      return;
+    }
+    setSubmitting(true);
+    setError(""); setMessage("");
+    try {
+      const res = await fetch(`/api/applications/${app.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ statusId: targetStatusId, note }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error); return; }
+      setMessage("Status berhasil diperbarui.");
+      await search();
+      setNote("");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function saveNoteOnly() {
-    if (!app || !note.trim()) { setError("Isi catatan terlebih dahulu."); return; }
-    const res = await fetch(`/api/applications/${app.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "addNote", note }),
-    });
-    const data = await res.json();
-    if (!res.ok) { setError(data.error); return; }
-    setMessage("Catatan berhasil disimpan tanpa mengubah status.");
-    await search();
-    setNote("");
+    if (!app || submitting) return;
+    const trimmed = note.trim();
+    if (!trimmed) {
+      setError("Catatan tidak boleh kosong.");
+      return;
+    }
+    setSubmitting(true);
+    setError(""); setMessage("");
+    try {
+      const res = await fetch(`/api/applications/${app.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "addNote", note: trimmed }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error); return; }
+      setMessage("Catatan berhasil disimpan tanpa mengubah status.");
+      await search();
+      setNote("");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleHandover() {
+    if (!app || submitting) return;
+    if (!window.confirm("Konfirmasi Lanjut Proses / serah terima berkas ke bagian berikutnya?")) return;
+    setSubmitting(true);
+    setError(""); setMessage("");
+    try {
+      const res = await fetch(`/api/applications/${app.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "handover" }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error); return; }
+      setMessage("Serah terima / Lanjut Proses berhasil dicatat.");
+      await search();
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const inputCls = uiInputCls;
   const labelCls = uiLabelCls;
+  const kasubbagLanjut = statuses.find((s) => s.code === "LANJUT_ASSESSMENT_KEPATUHAN");
+  const kasubbagTolak = statuses.find((s) => s.code === "KEPUTUSAN_DITOLAK");
 
   return (
     <div className="space-y-6">
@@ -84,10 +144,13 @@ export default function TrackingPage() {
       {app && (
         <div className="grid gap-6 lg:grid-cols-3">
           <SectionCard className="lg:col-span-2">
-            <div className="mb-4 flex flex-wrap items-start justify-between gap-2 border-b border-slate-400 pb-3">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
                 <h2 className="text-lg font-extrabold text-[#0B5394]">{app.debtorName}</h2>
-                <p className="font-mono text-xs text-slate-700">{app.registrationNumber}</p>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                  <p className="font-mono text-xs font-semibold text-slate-700">{app.registrationNumber}</p>
+                  <CopyRegButton text={app.registrationNumber} />
+                </div>
               </div>
               <span className={`rounded-full border px-3 py-1 text-xs font-bold ${getBadgeClass(app.currentStatus.badgeColor)}`}>
                 {app.currentStatus.name}
@@ -100,7 +163,7 @@ export default function TrackingPage() {
               <p><b>JENIS KREDIT:</b> {app.creditType.name}</p>
               <p><b>KATEGORI PENGAJUAN:</b> {app.applicationCategory?.name ?? "-"}</p>
               <p><b>HP DEBITUR:</b> {app.debtorPhone}</p>
-              <p><b>HP MARKETING:</b> {app.marketingPhone}</p>
+              {app.marketingPhone && <p><b>HP MARKETING:</b> {app.marketingPhone}</p>}
             </div>
             <h3 className="mt-5 mb-2 text-xs font-extrabold uppercase text-[#0B5394]">BERKAS KREDIT</h3>
             <ul className="space-y-1 text-sm">
@@ -115,30 +178,95 @@ export default function TrackingPage() {
                   <span className="absolute -left-[27px] top-1 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#65A30D]" />
                   <div className="text-sm font-bold text-slate-900">{h.status.name}</div>
                   <div className="text-xs text-slate-600">{formatWIB(h.createdAt)} · {h.user.fullName} ({h.unit.name})</div>
-                  {h.note && <div className="mt-1 text-xs text-slate-700">{h.note}</div>}
+                  {h.note && (
+                    <div className="mt-2 w-full max-w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-3">
+                      <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs text-slate-700">{h.note}</p>
+                    </div>
+                  )}
                 </li>
               ))}
             </ol>
           </SectionCard>
           <SectionCard>
             <h2 className="mb-4 text-sm font-extrabold uppercase text-[#0B5394]">UPDATE PROSES / ACC</h2>
+            {!canProcess && (
+              <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-800">
+                Menunggu serah terima / Lanjut Proses dari bagian sebelumnya.
+              </div>
+            )}
+            {blockedByGate && (
+              <div className="mb-4 rounded-lg border border-red-300 bg-red-50 p-3 text-xs font-semibold text-red-700">
+                Proses kredit belum dapat dilanjutkan karena Usulan Analis dan/atau Assessment Kepatuhan belum lengkap.
+              </div>
+            )}
             <label className={labelCls}>
               STATUS
               <select value={statusId} onChange={(e) => setStatusId(e.target.value)} className={inputCls}>
                 {statuses.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </label>
-            <label className={`${labelCls} mt-4`}>
+            <label className={`${labelCls} mt-4 block`}>
               NOTE
-              <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={5} className={inputCls} />
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={4}
+                placeholder="Tulis catatan atau alasan penolakan..."
+                className={inputCls}
+              />
             </label>
+            {userRole === "KASUBBAG_ANALIS" && (kasubbagLanjut || kasubbagTolak) && (
+              <div className="mt-4 grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <p className="text-[11px] font-bold uppercase text-slate-500">Keputusan Kasubbag Analis</p>
+                {kasubbagLanjut && (
+                  <button
+                    type="button"
+                    disabled={submitting || !canProcess}
+                    onClick={() => submitStatus(kasubbagLanjut.id)}
+                    className={uiPrimaryBtnCls}
+                  >
+                    Dilanjutkan Assessment Kepatuhan
+                  </button>
+                )}
+                {kasubbagTolak && (
+                  <button
+                    type="button"
+                    disabled={submitting || !canProcess || !note.trim()}
+                    onClick={() => submitStatus(kasubbagTolak.id, true)}
+                    className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+                  >
+                    Ditolak (Wajib Isi Note)
+                  </button>
+                )}
+              </div>
+            )}
             <div className="mt-5 grid gap-2">
-              <button onClick={saveNoteOnly} className={uiSecondaryBtnCls}>
-                INPUT NOTE
+              <button
+                type="button"
+                disabled={submitting || !note.trim()}
+                onClick={saveNoteOnly}
+                className={uiSecondaryBtnCls}
+              >
+                {submitting ? "Menyimpan..." : "Simpan Note"}
               </button>
-              <button onClick={save} className={uiPrimaryBtnCls}>
-                SIMPAN STATUS / SELESAI
+              <button
+                type="button"
+                disabled={submitting || !canProcess || blockedByGate || !statusId}
+                onClick={() => submitStatus(statusId)}
+                className={uiPrimaryBtnCls}
+              >
+                {submitting ? "Menyimpan..." : "Simpan Status / Selesai"}
               </button>
+              {canHandover && !app.handoverReady && (
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handleHandover}
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-emerald-600 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
+                >
+                  Lanjut Proses (Serah Terima)
+                </button>
+              )}
             </div>
           </SectionCard>
         </div>

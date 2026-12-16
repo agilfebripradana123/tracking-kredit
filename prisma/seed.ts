@@ -97,6 +97,15 @@ const CREDIT_STATUSES: Array<{
     sortOrder: 50,
   },
   {
+    code: "LANJUT_ASSESSMENT_KEPATUHAN",
+    name: "Dilanjutkan Assessment Kepatuhan (Kasubbag Analis)",
+    stage: 1,
+    allowedRole: Role.KASUBBAG_ANALIS,
+    badgeColor: "purple",
+    isFinal: false,
+    sortOrder: 55,
+  },
+  {
     code: "PROSES_ANALISA",
     name: "Proses Analisa Kredit (Staff Analis)",
     stage: 1,

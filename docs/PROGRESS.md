@@ -77,6 +77,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Copy No. Register diperbaiki agar bekerja di HTTP non-HTTPS (fallback `textarea` + `execCommand` bila `navigator.clipboard`/`isSecureContext` tidak tersedia), memakai `stopPropagation` + `preventDefault`, ikon `Copy`/`Check` hijau `Tersalin` selama 2 detik, ukuran klik `min-32px`, dan ditambahkan juga di halaman cetak barcode.
 - Form registrasi disederhanakan mengikuti wireframe: preview nomor register, NAMA, ALAMAT, PLAFON rupiah, JANGKA WAKTU + BULAN, NO. HP, dua pilihan JENIS KREDIT/STATUS, TANGGAL otomatis, NOTE, serta tombol SIMPAN. Upload dan field marketing dihapus dari form awal. UX diperbaiki dengan placeholder, autocomplete, autofocus, hint input, validasi durasi, fokus ulang setelah simpan, dan notifikasi hasil simpan.
 - Komponen UI diseragamkan di 5 menu utama (`Register Masuk`, `Register Baru`, `Tracking Berkas Kredit`, `Riwayat Register Kredit`, `Master Data`) menggunakan `PageHeader`, `SectionCard`, `FilterToolbar`, `StatusBadge`, dan `FormPrimitives`.
+- Pembaruan sistem alur & tracking: validasi ketat tombol `Simpan Note` (`trim`, `disabled`, loading lock), kotak `Note` wrap aman (`overflow-wrap:anywhere`), opsi keputusan khusus `KASUBBAG_ANALIS` (`Dilanjutkan Assessment Kepatuhan` & `Ditolak` wajib note), guardrail wajib Usulan Analis & Assessment Kepatuhan sebelum Tahap 2+, gerbang `Lanjut Proses` (`handoverReady`) antar bagian, tombol copy di `/dashboard/tracking`, dan Export Excel `.xlsx` di `/dashboard/riwayat`.
 
 ---
 

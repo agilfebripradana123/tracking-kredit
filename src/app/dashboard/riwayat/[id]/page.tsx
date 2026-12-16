@@ -42,7 +42,7 @@ export default async function TimelinePage({ params }: { params: Promise<{ id: s
               <p className="mt-2 text-sm font-bold text-slate-900">
                 {h.user.fullName} · {h.user.role.replaceAll("_", " ")} · {h.unit.name}
               </p>
-              {h.note && <p className="mt-2 rounded-lg bg-[#E2E8F0] p-3 text-sm text-slate-700">{h.note}</p>}
+              {h.note && <div className="mt-2 w-full max-w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-3"><p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm text-slate-700">{h.note}</p></div>}
               {h.documents.length > 0 && (
                 <div className="mt-2 text-xs font-semibold text-[#0B5394]">
                   Lampiran:
