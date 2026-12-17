@@ -298,7 +298,7 @@ function TrackingPageContent() {
             <div className="mt-5 grid gap-2.5">
               <button
                 type="button"
-                disabled={submitting || !canProcess || blockedByGate || !statusId}
+                disabled={submitting || !canProcess || blockedByGate || !statusId || statusId === app.currentStatus.id}
                 onClick={() => submitStatus(statusId)}
                 className={uiPrimaryBtnCls}
               >

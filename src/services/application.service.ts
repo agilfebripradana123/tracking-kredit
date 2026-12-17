@@ -134,6 +134,9 @@ export async function handoverApplication(user: SessionPayload, applicationId: s
   if (user.role !== Role.SUPER_ADMIN && application.currentStatus.allowedRole !== user.role) {
     throw new Error("Hanya bagian yang sedang memegang berkas yang dapat menekan Lanjut Proses.");
   }
+  if (application.handoverReady) {
+    throw new Error("Berkas sudah diserahkan ke bagian berikutnya.");
+  }
   return prisma.$transaction(async (tx) => {
     await tx.creditApplication.update({
       where: { id: application.id },
@@ -166,6 +169,9 @@ export async function updateApplicationStatus(user: SessionPayload, applicationI
     !application.handoverReady
   ) {
     throw new Error("Menunggu serah terima / Lanjut Proses dari bagian sebelumnya.");
+  }
+  if (status.id === application.currentStatusId) {
+    throw new Error("Status sudah aktif. Gunakan Simpan Note Saja jika hanya ingin menambah catatan.");
   }
   if (status.code === "KEPUTUSAN_DITOLAK" && !note?.trim()) {
     throw new Error("Alasan penolakan wajib diisi pada kolom Note.");
