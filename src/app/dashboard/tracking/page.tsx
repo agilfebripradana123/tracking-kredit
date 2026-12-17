@@ -243,8 +243,8 @@ function TrackingPageContent() {
           </SectionCard>
           <SectionCard className="lg:sticky lg:top-6">
             <h2 className="mb-1 text-sm font-extrabold uppercase text-[#0B5394]">PERBARUI STATUS PROSES</h2>
-            <p className="mb-4 text-xs text-slate-600">
-              Pilih status berikutnya, isi Note bila diperlukan, lalu tekan <b>Simpan Perubahan Status</b>.
+            <p className="mb-4 text-xs leading-relaxed text-slate-600">
+              Perbarui tahapan berkas, tambahkan catatan bila perlu, lalu simpan perubahan. Setelah selesai di bagian Anda, klik <b>Lanjut Proses</b> agar berkas dapat diproses petugas berikutnya.
             </p>
             {!canProcess && (
               <div className="mb-4 rounded-lg border-2 border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-800">
