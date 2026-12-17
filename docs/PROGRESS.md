@@ -10,7 +10,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - [x] **Fase 1**: Desain Skema Database & Seeder (`prisma/schema.prisma`, `prisma/seed.ts`)
 - [x] **Fase 2**: Inisialisasi Project Next.js, Dependencies & Konfigurasi Prisma
 - [x] **Fase 3**: Autentikasi, RBAC, Isolasi Cabang & Ganti Password
-- [x] **Fase 4**: Modul Registrasi Baru, Auto-Numbering (`{SEQ}/{UNIT}/600557/{MM}/{YYYY}`) & Cetak Barcode
+- [x] **Fase 4**: Modul Registrasi Baru, Auto-Numbering (`{SEQ}/600557/{UNIT}/{ROMAN_MONTH}/{YYYY}`) & Cetak Barcode
 - [x] **Fase 5**: Modul Tracking Kredit (Scan/Input No. Regis, Auto-fill, ACC & Note)
 - [x] **Fase 6**: Riwayat Register Kredit, Linimasa (Timeline) & Halaman Lacak Publik
 - [x] **Fase 7**: Dashboard Monitoring Pimpinan (Analisis Titik Macet / Bottleneck) & CRUD Master Data
@@ -34,7 +34,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - `src/app/dashboard/layout.tsx`, `src/app/dashboard/logout-button.tsx`, `src/app/dashboard/ganti-password/page.tsx`.
 
 ### Fase 4 — Registrasi Baru, Auto-Numbering & Cetak Barcode
-- `src/services/application.service.ts` (`$transaction` auto-numbering `{SEQ}/{UNIT}/600557/{MM}/{YYYY}`).
+- `src/services/application.service.ts` (`$transaction` auto-numbering `{SEQ}/600557/{UNIT}/{ROMAN_MONTH}/{YYYY}`).
 - `src/app/api/applications/route.ts`, `src/app/api/uploads/route.ts` (upload ke `public/uploads/berkas/`).
 - `src/app/dashboard/registrasi/page.tsx`, `src/app/dashboard/registrasi/registrasi-form.tsx`.
 - `src/app/dashboard/registrasi/[id]/cetak-barcode/page.tsx`, `src/app/dashboard/registrasi/[id]/cetak-barcode/print-client.tsx` (`jsbarcode`, `@media print`).
@@ -72,7 +72,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Responsive mobile (360px–768px): sidebar desktop disembunyikan di mobile, `src/app/dashboard/mobile-nav.tsx` dan `src/components/ui/TableScroll.tsx` ditambahkan, topbar dashboard tidak meluber, toolbar/pagination tabel dan tombol aksi utama bertumpuk di layar kecil, seluruh `<table>` dapat di-scroll horizontal, serta halaman publik/login/registrasi/tracking memakai sentuhan `44px` dan padding aman.
 - Perbaikan bug mobile nav: drawer dirender via portal ke `document.body` (menghindari sticky/stacking context topbar), ditutup otomatis saat route berubah, tombol `Escape`, dan scroll body dikunci selama drawer terbuka.
 - Master `CreditType` diperbarui menjadi 8 produk resmi (`UMUM`, `KELOMPOK`, `PEGAWAI`, `PERANGKAT DESA`, `KKB`, `KRETAMAS`, `YARNEN`, `BERUMROH`), model baru `ApplicationCategory` dengan 5 kategori (`BARU`, `TOP UP`, `RESTRUKTURISASI`, `ADENDUM JAMINAN`, `ADENDUM JANGKA WAKTU`) ditampilkan di Data Master, registrasi, riwayat, tracking internal, dan tracking publik. Input berkas registrasi diganti dropzone dengan daftar file, ukuran, validasi format/10 MB, serta tombol hapus per file/reset.
-- Format nomor registrasi diperbarui menjadi `{SEQ}/600557/{UNIT}/{MM}/{YYYY}` dengan singkatan resmi 16 unit (`PST`, `WSB`, `MJT`, `KLKJ`, `KJJ`, `LKS`, `GRG`, `KLW`, `KRT`, `SPR`, `SLM`, `WDS`, `WTM`, `SKHJ`, `KPL`, `KLBW`).
+- Format nomor registrasi diperbarui menjadi `{SEQ}/600557/{UNIT}/{ROMAN_MONTH}/{YYYY}` dengan bulan Romawi dan singkatan resmi 16 unit (`PST`, `WSB`, `MJT`, `KLKJ`, `KJJ`, `LKS`, `GRG`, `KLW`, `KRT`, `SPR`, `SLM`, `WDS`, `WTM`, `SKHJ`, `KPL`, `KLBW`). Contoh: `003/600557/WSB/XII/2026`.
 - Alur pasca-TTD Direksi ditambahkan hingga 31 status (`SIAP_CAIR`, `SELESAI_PENCAIRAN` untuk CS; `BERKAS_CAIR_DITERIMA`, `SELESAI_PENGECEKAN_BERKAS_CAIR` untuk PE Kepatuhan; `BERKAS_CAIR_DITERIMA_LEGAL`, `PENGARSIPAN` untuk Kasubbag Legal & Adm), label sidebar disesuaikan (`Register Masuk`, `Register Baru`, `Tracking Berkas Kredit`, `Riwayat Register Kredit`), dan tombol `INPUT NOTE` terpisah ditambahkan di halaman tracking.
 - Copy No. Register diperbaiki agar bekerja di HTTP non-HTTPS (fallback `textarea` + `execCommand` bila `navigator.clipboard`/`isSecureContext` tidak tersedia), memakai `stopPropagation` + `preventDefault`, ikon `Copy`/`Check` hijau `Tersalin` selama 2 detik, ukuran klik `min-32px`, dan ditambahkan juga di halaman cetak barcode.
 - Form registrasi disederhanakan mengikuti wireframe: preview nomor register, NAMA, ALAMAT, PLAFON rupiah, JANGKA WAKTU + BULAN, NO. HP, dua pilihan JENIS KREDIT/STATUS, TANGGAL otomatis, NOTE, serta tombol SIMPAN. Upload dan field marketing dihapus dari form awal. UX diperbaiki dengan placeholder, autocomplete, autofocus, hint input, validasi durasi, fokus ulang setelah simpan, dan notifikasi hasil simpan.
@@ -80,6 +80,8 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Pembaruan sistem alur & tracking: validasi ketat tombol `Simpan Note` (`trim`, `disabled`, loading lock), kotak `Note` wrap aman (`overflow-wrap:anywhere`), opsi keputusan khusus `KASUBBAG_ANALIS` (`Dilanjutkan Assessment Kepatuhan` & `Ditolak` wajib note), guardrail wajib Usulan Analis & Assessment Kepatuhan sebelum Tahap 2+, gerbang `Lanjut Proses` (`handoverReady`) antar bagian, tombol copy di `/dashboard/tracking`, dan Export Excel `.xlsx` di `/dashboard/riwayat`.
 - Standar form dipusatkan: seluruh input utama memakai `h-11`, `rounded-xl`, `border-2 border-slate-300`, `font-semibold`, focus biru `#0B5394`, readonly state seragam, dan seluruh tombol aksi utama memakai biru korporat `#0B5394` dengan hover `#083B6B`.
 - Input pencarian `TableToolbar` diseragamkan ke `uiInputCls` (`pl-10 pr-8`) dan sidebar desktop dikunci `md:fixed md:inset-y-3 md:left-4 md:w-64` dengan `md:pl-72` pada konten utama; border card/tabel/sidebar dipertebal ke `border-2 border-slate-300`, sedangkan teks non-form tetap normal.
+- Alur Tracking & Serah Terima disempurnakan: redirect otomatis setelah registrasi langsung ke `/dashboard/tracking?registration=...`, tombol **Cetak Barcode** dipindah ke detail Tracking & Riwayat, bagian `BERKAS KREDIT` dihilangkan dari Tracking, panel Keputusan Cepat Kasubbag Analis dihapus agar satu jalur simpan, linimasa membedakan Perubahan Status / `Catatan` / `Serah Terima`, dan pengirim dikunci (`Simpan Perubahan Status`, `Simpan Note Saja`, `Lanjut Proses`) setelah serah terima atau pada status final (`Pengarsipan`) dan `BERKAS_CAIR_DITERIMA_LEGAL`.
+- Format bulan pada nomor registrasi diubah ke angka Romawi (`I`–`XII`) dan dropdown `uiSelectCls` menggunakan native browser arrow agar ikon dropdown selalu terlihat jelas.
 
 ---
 
@@ -87,4 +89,4 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 
 - Database MySQL lokal `tracking_kredit_bw` berhasil dibuat dan disinkronkan dengan `npx prisma db push --skip-generate`.
 - Seeder berhasil dijalankan dengan `npx tsx prisma/seed.ts`.
-- Seluruh akun default aktif dengan password `12345678`.
+- Seluruh akun default aktif; password tidak dicatat dalam dokumentasi publik (dihapus dari `README.md`).

@@ -16,7 +16,7 @@ Aplikasi web terpusat untuk memantau pergerakan berkas pengajuan kredit secara *
 - **Pelacakan Publik (`/`)**  
   Cek progres pengajuan kredit dan linimasa proses secara real-time tanpa perlu login menggunakan Nomor Registrasi.
 - **Registrasi Kredit & Auto-Numbering (`/dashboard/registrasi`)**  
-  Pembuatan Nomor Registrasi otomatis berformat `{SEQ}/600557/{UNIT}/{MM}/{YYYY}` serta cetak label Barcode/QR Code.
+  Pembuatan Nomor Registrasi otomatis berformat `{SEQ}/600557/{UNIT}/{ROMAN_MONTH}/{YYYY}` (contoh: `003/600557/WSB/XII/2026`) serta cetak label Barcode/QR Code.
 - **Tracking & ACC Berjenjang (`/dashboard/tracking`)**  
   Dukungan input cepat via scanner barcode (`autoFocus`), auto-fill detail debitur, pembaruan status sesuai hak akses role, upload lampiran lanjutan (SLIK, SPPK, dll.), dan pencatatan catatan (`note`).
 - **Riwayat & Linimasa Audit Trail (`/dashboard/riwayat`)**  
