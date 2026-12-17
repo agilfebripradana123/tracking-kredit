@@ -168,9 +168,9 @@ function TrackingPageContent() {
           value={number}
           onChange={(e) => setNumber(e.target.value)}
           placeholder="Nomor Registrasi"
-          className={inputCls}
+          className={`${inputCls} min-w-[0]`}
         />
-        <button className={uiPrimaryBtnCls}>
+        <button className={`${uiPrimaryBtnCls} shrink-0 whitespace-nowrap`}>
           Lacak Kredit
         </button>
       </form>
