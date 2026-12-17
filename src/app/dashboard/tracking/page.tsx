@@ -7,6 +7,7 @@ import { formatRupiah, formatWIB, getBadgeClass } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { CopyRegButton } from "@/components/ui/DataTable";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { uiDangerBtnCls, uiInputCls, uiLabelCls, uiPrimaryBtnCls, uiSecondaryBtnCls, uiSelectCls, uiSuccessBtnCls, uiTextareaCls } from "@/components/ui/FormPrimitives";
 
 type Application = {
@@ -42,6 +43,7 @@ function TrackingPageContent() {
   const [userRole, setUserRole] = useState("");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [confirmHandover, setConfirmHandover] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -125,7 +127,16 @@ function TrackingPageContent() {
 
   async function handleHandover() {
     if (!app || submitting) return;
-    if (!window.confirm("Konfirmasi Lanjut Proses / serah terima berkas ke bagian berikutnya?")) return;
+    if (!canHandover) {
+      setError("Tidak dapat menyeraht terimakan berkas ini.");
+      return;
+    }
+    setConfirmHandover(true);
+  }
+
+  async function doHandover() {
+    if (!app || submitting) return;
+    setConfirmHandover(false);
     setSubmitting(true);
     setError(""); setMessage("");
     try {
@@ -310,6 +321,15 @@ function TrackingPageContent() {
           </SectionCard>
         </div>
       )}
+      <ConfirmModal
+        open={confirmHandover}
+        title="Serahkan berkas ke bagian berikutnya?"
+        description="Pastikan status dan catatan sudah benar. Setelah diserahkan, bagian Anda tidak dapat mengubah status atau catatan lagi."
+        confirmLabel="Ya, Serahkan"
+        loading={submitting}
+        onConfirm={doHandover}
+        onCancel={() => setConfirmHandover(false)}
+      />
     </div>
   );
 }
