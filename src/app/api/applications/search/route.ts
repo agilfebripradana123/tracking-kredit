@@ -36,6 +36,17 @@ export async function GET(request: Request) {
                     : { in: ["BERKAS_CAIR_DITERIMA_LEGAL", "PENGARSIPAN"] },
             }
           : {}),
+        ...(user.role === "PE_KEPATUHAN"
+          ? {
+              code:
+                application.currentStatus.code === "PROSES_ANALISA" ||
+                application.currentStatus.code === "ASSESSMENT_KEPATUHAN"
+                  ? { in: ["ASSESSMENT_KEPATUHAN", "SELESAI_ASSESSMENT"] }
+                  : application.currentStatus.code === "BERKAS_CAIR_DITERIMA"
+                    ? "SELESAI_PENGECEKAN_BERKAS_CAIR"
+                    : { in: [] as string[] },
+            }
+          : {}),
       },
       orderBy: { sortOrder: "asc" },
     });
