@@ -89,7 +89,7 @@ const CREDIT_STATUSES: Array<{
   },
   {
     code: "MULAI_ANALISA",
-    name: "Mulai Proses Analisa (Kasubbag Analis)",
+    name: "Analisa Dimulai (Kasubbag Analis)",
     stage: 1,
     allowedRole: Role.KASUBBAG_ANALIS,
     badgeColor: "purple",
@@ -107,7 +107,7 @@ const CREDIT_STATUSES: Array<{
   },
   {
     code: "PROSES_ANALISA",
-    name: "Proses Analisa Kredit (Staff Analis)",
+    name: "Analisa Kredit (Staff Analis)",
     stage: 1,
     allowedRole: Role.STAFF_ANALIS,
     badgeColor: "purple",
@@ -116,7 +116,7 @@ const CREDIT_STATUSES: Array<{
   },
   {
     code: "ASSESSMENT_KEPATUHAN",
-    name: "Proses Assessment Kepatuhan / Manrisk (PE Kepatuhan)",
+    name: "Assessment Kepatuhan (PE Kepatuhan)",
     stage: 1,
     allowedRole: Role.PE_KEPATUHAN,
     badgeColor: "amber",
@@ -125,7 +125,7 @@ const CREDIT_STATUSES: Array<{
   },
   {
     code: "SELESAI_ASSESSMENT",
-    name: "Selesai Assessment (PE Kepatuhan)",
+    name: "Assessment Selesai (PE Kepatuhan)",
     stage: 1,
     allowedRole: Role.PE_KEPATUHAN,
     badgeColor: "emerald",
