@@ -270,31 +270,6 @@ function TrackingPageContent() {
                 className={uiTextareaCls}
               />
             </label>
-            {userRole === "KASUBBAG_ANALIS" && (kasubbagLanjut || kasubbagTolak) && (
-              <div className="mt-4 grid grid-cols-1 gap-2 rounded-lg border-2 border-slate-300 bg-slate-50 p-3">
-                <p className="text-[11px] font-bold uppercase text-slate-600">Keputusan Cepat Kasubbag Analis</p>
-                {kasubbagLanjut && (
-                  <button
-                    type="button"
-                    disabled={submitting || !canProcess}
-                    onClick={() => submitStatus(kasubbagLanjut.id)}
-                    className={uiPrimaryBtnCls}
-                  >
-                    Dilanjutkan Assessment Kepatuhan
-                  </button>
-                )}
-                {kasubbagTolak && (
-                  <button
-                    type="button"
-                    disabled={submitting || !canProcess || !note.trim()}
-                    onClick={() => submitStatus(kasubbagTolak.id, true)}
-                    className={uiDangerBtnCls}
-                  >
-                    Ditolak (Wajib Isi Note)
-                  </button>
-                )}
-              </div>
-            )}
             <div className="mt-5 grid gap-2.5">
               <button
                 type="button"
