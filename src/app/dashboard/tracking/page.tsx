@@ -237,7 +237,9 @@ function TrackingPageContent() {
             </p>
             {!canProcess && (
               <div className="mb-4 rounded-lg border-2 border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-800">
-                Menunggu serah terima / Lanjut Proses dari bagian sebelumnya. Tombol simpan dikunci sampai serah terima dilakukan.
+                {app.handoverReady
+                  ? "Berkas sudah diserahterimakan ke bagian berikutnya. Perubahan status & catatan dikunci untuk bagian Anda."
+                  : "Menunggu serah terima / Lanjut Proses dari bagian sebelumnya. Tombol simpan dikunci sampai serah terima dilakukan."}
               </div>
             )}
             {blockedByGate && (

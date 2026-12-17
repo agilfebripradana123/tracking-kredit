@@ -166,6 +166,13 @@ export async function updateApplicationStatus(user: SessionPayload, applicationI
   if (user.role !== Role.SUPER_ADMIN && status.allowedRole !== user.role) throw new Error("Role tidak berwenang memilih status ini.");
   if (
     user.role !== Role.SUPER_ADMIN &&
+    application.handoverReady &&
+    application.currentStatus.allowedRole === user.role
+  ) {
+    throw new Error("Berkas sudah diserahterimakan. Status selanjutnya harus diproses oleh bagian penerima.");
+  }
+  if (
+    user.role !== Role.SUPER_ADMIN &&
     application.currentStatus.allowedRole !== user.role &&
     !application.handoverReady
   ) {

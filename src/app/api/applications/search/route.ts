@@ -14,8 +14,14 @@ export async function GET(request: Request) {
       orderBy: { sortOrder: "asc" },
     });
     const gate = checkAnalystAndCompliance(application.histories);
-    const canProcess = user.role === "SUPER_ADMIN" || application.currentStatus.allowedRole === user.role || application.handoverReady;
-    const canHandover = user.role === "SUPER_ADMIN" || application.currentStatus.allowedRole === user.role;
+    const canProcess =
+      user.role === "SUPER_ADMIN" ||
+      (application.handoverReady
+        ? application.currentStatus.allowedRole !== user.role
+        : application.currentStatus.allowedRole === user.role);
+    const canHandover =
+      user.role === "SUPER_ADMIN" ||
+      (!application.handoverReady && application.currentStatus.allowedRole === user.role);
     return NextResponse.json({ application, statuses, gate, canProcess, canHandover, userRole: user.role });
   } catch (error) {
     console.error("Application search failed:", error);
