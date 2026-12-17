@@ -200,6 +200,9 @@ export async function updateApplicationStatus(user: SessionPayload, applicationI
       throw new Error("Proses kredit belum dapat dilanjutkan karena Usulan Analis dan/atau Assessment Kepatuhan belum lengkap.");
     }
   }
+  if (status.code === "VERIFIKASI_KABAG_LEGAL" && !["KEPUTUSAN_DISETUJUI", "KEPUTUSAN_DISETUJUI_PERUBAHAN"].some((code) => application.histories.some((history) => history.status.code === code))) {
+    throw new Error("Keputusan komite belum dipilih.");
+  }
   const autoHandover = !status.isFinal && status.code !== "BERKAS_CAIR_DITERIMA_LEGAL";
   return prisma.$transaction(async (tx) => {
     await tx.creditApplication.update({

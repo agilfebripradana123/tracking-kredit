@@ -19,7 +19,7 @@ export async function GET(request: Request) {
                 application.currentStatus.code === "REGISTRASI_BARU"
                   ? "MULAI_ANALISA"
                   : application.currentStatus.code === "SELESAI_ASSESSMENT"
-                    ? { in: ["ANALISA_SELESAI_KOMITE", "KEPUTUSAN_DITOLAK"] }
+                    ? { in: ["ANALISA_SELESAI_KOMITE", "KEPUTUSAN_DISETUJUI", "KEPUTUSAN_DISETUJUI_PERUBAHAN", "KEPUTUSAN_DITOLAK"] }
                     : application.currentStatus.code === "ANALISA_SELESAI_KOMITE"
                       ? { in: ["KEPUTUSAN_DISETUJUI", "KEPUTUSAN_DISETUJUI_PERUBAHAN", "KEPUTUSAN_DITOLAK"] }
                       : undefined,
