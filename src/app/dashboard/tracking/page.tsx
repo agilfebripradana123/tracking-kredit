@@ -43,7 +43,7 @@ function TrackingPageContent() {
   const [userRole, setUserRole] = useState("");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [confirmHandover, setConfirmHandover] = useState(false);
+  const [confirmSave, setConfirmSave] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -82,6 +82,7 @@ function TrackingPageContent() {
       setError("Alasan penolakan wajib diisi pada kolom Note.");
       return;
     }
+    setConfirmSave(false);
     setSubmitting(true);
     setError(""); setMessage("");
     try {
@@ -92,63 +93,9 @@ function TrackingPageContent() {
       });
       const data = await res.json().catch(() => ({ error: "Server tidak mengembalikan respons yang valid." }));
       if (!res.ok) { setError(data.error || "Status gagal disimpan."); return; }
-      setMessage("Status berhasil diperbarui dan dicatat ke linimasa.");
+      setMessage("Status & catatan berhasil disimpan.");
       await search();
       setNote("");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function saveNoteOnly() {
-    if (!app || submitting) return;
-    const trimmed = note.trim();
-    if (!trimmed) {
-      setError("Catatan tidak boleh kosong.");
-      return;
-    }
-    setSubmitting(true);
-    setError(""); setMessage("");
-    try {
-      const res = await fetch(`/api/applications/${app.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "addNote", note: trimmed }),
-      });
-      const data = await res.json();
-      if (!res.ok) { setError(data.error); return; }
-      setMessage("Catatan berhasil disimpan tanpa mengubah status.");
-      await search();
-      setNote("");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handleHandover() {
-    if (!app || submitting) return;
-    if (!canHandover) {
-      setError("Tidak dapat menyeraht terimakan berkas ini.");
-      return;
-    }
-    setConfirmHandover(true);
-  }
-
-  async function doHandover() {
-    if (!app || submitting) return;
-    setConfirmHandover(false);
-    setSubmitting(true);
-    setError(""); setMessage("");
-    try {
-      const res = await fetch(`/api/applications/${app.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "handover" }),
-      });
-      const data = await res.json();
-      if (!res.ok) { setError(data.error); return; }
-      setMessage("Serah terima / Lanjut Proses berhasil dicatat.");
-      await search();
     } finally {
       setSubmitting(false);
     }
@@ -244,7 +191,7 @@ function TrackingPageContent() {
           <SectionCard className="lg:sticky lg:top-6">
             <h2 className="mb-1 text-sm font-extrabold uppercase text-[#0B5394]">PERBARUI STATUS PROSES</h2>
             <p className="mb-4 text-xs leading-relaxed text-slate-600">
-              Perbarui tahapan berkas, tambahkan catatan bila perlu, lalu simpan perubahan. Setelah selesai di bagian Anda, klik <b>Lanjut Proses</b> agar berkas dapat diproses petugas berikutnya.
+              Pilih status berikutnya, isi catatan bila perlu, lalu klik <b>Simpan Status &amp; Lanjutkan</b>.
             </p>
             {!canProcess && (
               <div className="mb-4 rounded-lg border-2 border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-800">
@@ -289,46 +236,23 @@ function TrackingPageContent() {
               <button
                 type="button"
                 disabled={submitting || !canProcess || blockedByGate || !statusId || statusId === app.currentStatus.id}
-                onClick={() => submitStatus(statusId)}
+                onClick={() => setConfirmSave(true)}
                 className={uiPrimaryBtnCls}
               >
-                {submitting ? "Menyimpan Perubahan..." : "Simpan Perubahan Status"}
+                {submitting ? "Menyimpan..." : "Simpan Status & Lanjutkan"}
               </button>
-              <button
-                type="button"
-                disabled={submitting || !note.trim() || app.handoverReady}
-                onClick={saveNoteOnly}
-                className={uiSecondaryBtnCls}
-              >
-                {submitting ? "Menyimpan..." : "Simpan Note Saja"}
-              </button>
-              {canHandover && !app.handoverReady && !app.currentStatus.isFinal && (
-                <div className="mt-2 rounded-lg border-2 border-slate-300 bg-slate-50 p-3">
-                  <p className="mb-2 text-xs text-slate-600">
-                    Tahap selesai? Klik <b>Lanjut Proses</b> untuk serah terima ke bagian berikutnya.
-                  </p>
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={handleHandover}
-                    className={`${uiPrimaryBtnCls} w-full`}
-                  >
-                    Lanjut Proses (Serah Terima)
-                  </button>
-                </div>
-              )}
             </div>
           </SectionCard>
         </div>
       )}
       <ConfirmModal
-        open={confirmHandover}
-        title="Serahkan berkas ke bagian berikutnya?"
-        description="Pastikan status dan catatan sudah benar. Setelah diserahkan, bagian Anda tidak dapat mengubah status atau catatan lagi."
-        confirmLabel="Ya, Serahkan"
+        open={confirmSave}
+        title="Simpan status & lanjutkan proses?"
+        description={`Status akan diubah ke "${selectedStatus?.name ?? ""}"${note.trim() ? ` dengan catatan: "${note.trim()}"` : ""}. Setelah disimpan, berkas otomatis diteruskan ke petugas berikutnya.`}
+        confirmLabel="Ya, Simpan & Lanjutkan"
         loading={submitting}
-        onConfirm={doHandover}
-        onCancel={() => setConfirmHandover(false)}
+        onConfirm={() => submitStatus(statusId)}
+        onCancel={() => setConfirmSave(false)}
       />
     </div>
   );
