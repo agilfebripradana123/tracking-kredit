@@ -29,6 +29,9 @@ deploy.zip
 .DS_Store
 *.pem
 
+# local account notes
+/note akun.txt
+
 # debug
 npm-debug.log*
 yarn-debug.log*
