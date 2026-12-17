@@ -86,9 +86,9 @@ function TrackingPageContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ statusId: targetStatusId, note }),
       });
-      const data = await res.json();
-      if (!res.ok) { setError(data.error); return; }
-      setMessage("Status berhasil diperbarui.");
+      const data = await res.json().catch(() => ({ error: "Server tidak mengembalikan respons yang valid." }));
+      if (!res.ok) { setError(data.error || "Status gagal disimpan."); return; }
+      setMessage("Status berhasil diperbarui dan dicatat ke linimasa.");
       await search();
       setNote("");
     } finally {
@@ -210,36 +210,48 @@ function TrackingPageContent() {
             </ol>
           </SectionCard>
           <SectionCard>
-            <h2 className="mb-4 text-sm font-extrabold uppercase text-[#0B5394]">UPDATE PROSES / ACC</h2>
+            <h2 className="mb-1 text-sm font-extrabold uppercase text-[#0B5394]">PERBARUI STATUS PROSES</h2>
+            <p className="mb-4 text-xs text-slate-600">
+              Pilih status berikutnya, isi Note bila diperlukan, lalu tekan <b>Simpan Perubahan Status</b>.
+            </p>
             {!canProcess && (
-              <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-800">
-                Menunggu serah terima / Lanjut Proses dari bagian sebelumnya.
+              <div className="mb-4 rounded-lg border-2 border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-800">
+                Menunggu serah terima / Lanjut Proses dari bagian sebelumnya. Tombol simpan dikunci sampai serah terima dilakukan.
               </div>
             )}
             {blockedByGate && (
-              <div className="mb-4 rounded-lg border border-red-300 bg-red-50 p-3 text-xs font-semibold text-red-700">
+              <div className="mb-4 rounded-lg border-2 border-red-300 bg-red-50 p-3 text-xs font-semibold text-red-700">
                 Proses kredit belum dapat dilanjutkan karena Usulan Analis dan/atau Assessment Kepatuhan belum lengkap.
               </div>
             )}
+            {statuses.length === 0 && (
+              <div className="mb-4 rounded-lg border-2 border-slate-300 bg-slate-50 p-3 text-xs font-semibold text-slate-700">
+                Tidak ada pilihan status untuk role Anda pada tahap ini. Anda masih dapat menambahkan Note atau melihat linimasa.
+              </div>
+            )}
             <label className={labelCls}>
-              STATUS
-              <select value={statusId} onChange={(e) => setStatusId(e.target.value)} className={uiSelectCls}>
-                {statuses.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              Status Berikutnya
+              <select value={statusId} onChange={(e) => setStatusId(e.target.value)} disabled={statuses.length === 0} className={uiSelectCls}>
+                {statuses.length === 0 ? (
+                  <option value="">Tidak ada status tersedia</option>
+                ) : (
+                  statuses.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)
+                )}
               </select>
             </label>
             <label className={`${labelCls} mt-4 block`}>
-              NOTE
+              Catatan (Note)
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 rows={4}
-                placeholder="Tulis catatan atau alasan penolakan..."
+                placeholder="Tulis catatan proses atau alasan penolakan..."
                 className={uiTextareaCls}
               />
             </label>
             {userRole === "KASUBBAG_ANALIS" && (kasubbagLanjut || kasubbagTolak) && (
-              <div className="mt-4 grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <p className="text-[11px] font-bold uppercase text-slate-500">Keputusan Kasubbag Analis</p>
+              <div className="mt-4 grid grid-cols-1 gap-2 rounded-lg border-2 border-slate-300 bg-slate-50 p-3">
+                <p className="text-[11px] font-bold uppercase text-slate-600">Keputusan Cepat Kasubbag Analis</p>
                 {kasubbagLanjut && (
                   <button
                     type="button"
@@ -262,32 +274,37 @@ function TrackingPageContent() {
                 )}
               </div>
             )}
-            <div className="mt-5 grid gap-2">
-              <button
-                type="button"
-                disabled={submitting || !note.trim()}
-                onClick={saveNoteOnly}
-                className={uiSecondaryBtnCls}
-              >
-                {submitting ? "Menyimpan..." : "Simpan Note"}
-              </button>
+            <div className="mt-5 grid gap-2.5">
               <button
                 type="button"
                 disabled={submitting || !canProcess || blockedByGate || !statusId}
                 onClick={() => submitStatus(statusId)}
                 className={uiPrimaryBtnCls}
               >
-                {submitting ? "Menyimpan..." : "Simpan Status / Selesai"}
+                {submitting ? "Menyimpan Perubahan..." : "Simpan Perubahan Status"}
+              </button>
+              <button
+                type="button"
+                disabled={submitting || !note.trim()}
+                onClick={saveNoteOnly}
+                className={uiSecondaryBtnCls}
+              >
+                {submitting ? "Menyimpan..." : "Simpan Note Saja"}
               </button>
               {canHandover && !app.handoverReady && (
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={handleHandover}
-                  className={uiPrimaryBtnCls}
-                >
-                  Lanjut Proses (Serah Terima)
-                </button>
+                <div className="mt-2 rounded-lg border-2 border-slate-300 bg-slate-50 p-3">
+                  <p className="mb-2 text-xs text-slate-600">
+                    Tahap selesai? Klik <b>Lanjut Proses</b> untuk serah terima ke bagian berikutnya.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleHandover}
+                    className={`${uiPrimaryBtnCls} w-full`}
+                  >
+                    Lanjut Proses (Serah Terima)
+                  </button>
+                </div>
               )}
             </div>
           </SectionCard>
