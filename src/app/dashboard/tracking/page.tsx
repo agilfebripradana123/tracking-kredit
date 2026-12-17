@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Printer } from "lucide-react";
+import { toast } from "sonner";
 import { formatRupiah, formatWIB, getBadgeClass } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
@@ -44,18 +45,16 @@ function TrackingPageContent() {
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [confirmSave, setConfirmSave] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+
 
   async function search(e?: React.FormEvent, overrideNumber?: string) {
     e?.preventDefault();
     const target = (overrideNumber ?? number).trim();
     if (!target) return;
-    setError(""); setMessage("");
     const res = await fetch(`/api/applications/search?registration=${encodeURIComponent(target)}`);
     const text = await res.text();
     const data = text ? JSON.parse(text) : {};
-    if (!res.ok) { setApp(null); setError(data.error || "Tidak ditemukan"); return; }
+    if (!res.ok) { setApp(null); toast.error(data.error || "Tidak ditemukan"); return; }
     setApp(data.application);
     setStatuses(data.statuses);
     setStatusId(data.statuses[0]?.id || "");
@@ -79,12 +78,11 @@ function TrackingPageContent() {
   async function submitStatus(targetStatusId: string, requireNote = false) {
     if (!app || !targetStatusId || submitting) return;
     if (requireNote && !note.trim()) {
-      setError("Alasan penolakan wajib diisi pada kolom Note.");
+      toast.error("Alasan penolakan wajib diisi pada kolom Note.");
       return;
     }
     setConfirmSave(false);
     setSubmitting(true);
-    setError(""); setMessage("");
     try {
       const res = await fetch(`/api/applications/${app.id}`, {
         method: "PATCH",
@@ -92,8 +90,8 @@ function TrackingPageContent() {
         body: JSON.stringify({ statusId: targetStatusId, note }),
       });
       const data = await res.json().catch(() => ({ error: "Server tidak mengembalikan respons yang valid." }));
-      if (!res.ok) { setError(data.error || "Status gagal disimpan."); return; }
-      setMessage("Status & catatan berhasil disimpan.");
+      if (!res.ok) { toast.error(data.error || "Status gagal disimpan."); return; }
+      toast.success("Status & catatan berhasil disimpan.");
       await search();
       setNote("");
     } finally {
@@ -121,8 +119,6 @@ function TrackingPageContent() {
           Lacak Kredit
         </button>
       </form>
-      {error && <p className="text-center text-sm font-semibold text-red-700">{error}</p>}
-      {message && <p className="text-center text-sm font-semibold text-emerald-700">{message}</p>}
       {app && (
         <div className="grid items-start gap-6 lg:grid-cols-3">
           <SectionCard className="lg:col-span-2">
