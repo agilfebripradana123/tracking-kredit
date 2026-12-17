@@ -25,6 +25,17 @@ export async function GET(request: Request) {
                       : undefined,
             }
           : {}),
+        ...(user.role === "KABAG_LEGAL"
+          ? {
+              code:
+                application.currentStatus.code === "KEPUTUSAN_DISETUJUI" ||
+                application.currentStatus.code === "KEPUTUSAN_DISETUJUI_PERUBAHAN"
+                  ? { in: ["VERIFIKASI_KABAG_LEGAL", "DIKEMBALIKAN_KOREKSI_LEGAL"] }
+                  : application.currentStatus.code === "BERKAS_CAIR_DITERIMA_LEGAL"
+                    ? "PENGARSIPAN"
+                    : { in: ["BERKAS_CAIR_DITERIMA_LEGAL", "PENGARSIPAN"] },
+            }
+          : {}),
       },
       orderBy: { sortOrder: "asc" },
     });
