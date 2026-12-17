@@ -135,6 +135,12 @@ export async function handoverApplication(user: SessionPayload, applicationId: s
   if (user.role !== Role.SUPER_ADMIN && application.currentStatus.allowedRole !== user.role) {
     throw new Error("Hanya bagian yang sedang memegang berkas yang dapat menekan Lanjut Proses.");
   }
+  if (application.currentStatus.isFinal) {
+    throw new Error("Proses kredit sudah selesai (final). Tidak perlu serah terima lagi.");
+  }
+  if (application.currentStatus.code === "BERKAS_CAIR_DITERIMA_LEGAL") {
+    throw new Error("Silakan ubah status ke Pengarsipan terlebih dahulu sebelum menyelesaikan proses.");
+  }
   if (application.handoverReady) {
     throw new Error("Berkas sudah diserahkan ke bagian berikutnya.");
   }

@@ -14,7 +14,7 @@ type Application = {
   debtorPhone: string; marketingPhone: string; plafond: string | number; tenorMonths: number;
   handoverReady: boolean;
   unit: { name: string }; creditType: { name: string }; applicationCategory?: { name: string } | null;
-  currentStatus: { id: string; code: string; name: string; stage: number; badgeColor: string; allowedRole: string };
+  currentStatus: { id: string; code: string; name: string; stage: number; badgeColor: string; allowedRole: string; isFinal: boolean };
   histories: { id: string; createdAt: string; note: string | null; status: { name: string }; user: { fullName: string; role: string }; unit: { name: string } }[];
   documents: { id: string; fileName: string; fileUrl: string }[];
 };
@@ -289,7 +289,7 @@ function TrackingPageContent() {
               >
                 {submitting ? "Menyimpan..." : "Simpan Note Saja"}
               </button>
-              {canHandover && !app.handoverReady && (
+              {canHandover && !app.handoverReady && !app.currentStatus.isFinal && (
                 <div className="mt-2 rounded-lg border-2 border-slate-300 bg-slate-50 p-3">
                   <p className="mb-2 text-xs text-slate-600">
                     Tahap selesai? Klik <b>Lanjut Proses</b> untuk serah terima ke bagian berikutnya.

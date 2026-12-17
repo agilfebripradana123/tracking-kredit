@@ -20,8 +20,10 @@ export async function GET(request: Request) {
         ? application.currentStatus.allowedRole !== user.role
         : application.currentStatus.allowedRole === user.role);
     const canHandover =
-      user.role === "SUPER_ADMIN" ||
-      (!application.handoverReady && application.currentStatus.allowedRole === user.role);
+      !application.currentStatus.isFinal &&
+      application.currentStatus.code !== "BERKAS_CAIR_DITERIMA_LEGAL" &&
+      (user.role === "SUPER_ADMIN" ||
+        (!application.handoverReady && application.currentStatus.allowedRole === user.role));
     return NextResponse.json({ application, statuses, gate, canProcess, canHandover, userRole: user.role });
   } catch (error) {
     console.error("Application search failed:", error);
