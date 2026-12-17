@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ChevronDown } from "lucide-react";
+import { ArrowLeft, ChevronDown, Printer } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatRupiah, formatWIB, getBadgeClass } from "@/lib/format";
@@ -42,6 +42,14 @@ export default async function TimelinePage({ params }: { params: Promise<{ id: s
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-mono text-sm font-bold text-[#0B5394]">{app.registrationNumber}</span>
               <CopyRegButton text={app.registrationNumber} />
+              <Link
+                href={`/dashboard/registrasi/${app.id}/cetak-barcode`}
+                target="_blank"
+                className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-bold text-[#0B5394] transition hover:bg-slate-100"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Cetak Barcode
+              </Link>
             </div>
             <p className="mt-1 text-sm text-slate-600">
               Jenis Kredit: <span className="font-semibold text-slate-900">{app.creditType.name}</span>

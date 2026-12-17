@@ -121,7 +121,7 @@ tracking-kredit-bpr/
 
 ## 5. Daftar Akun Default (Testing & Seeding)
 
-Seluruh akun hasil seeding menggunakan password default: **`12345678`**. Gunakan menu **Ganti Password** setelah login pertama kali.
+Akun awal dibuat saat seeding database. Segera ganti password setelah login pertama kali melalui menu **Ganti Password**.
 
 | Role | Contoh Username | Unit |
 | :--- | :--- | :--- |

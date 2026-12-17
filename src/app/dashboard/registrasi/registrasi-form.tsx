@@ -58,7 +58,7 @@ export function RegistrasiForm({
       return;
     }
     toast.success(`Registrasi tersimpan: ${data.registrationNumber}`);
-    router.push(`/dashboard/registrasi/${data.id}/cetak-barcode`);
+    router.push(`/dashboard/tracking?registration=${encodeURIComponent(data.registrationNumber)}`);
   }
 
   const rowCls = "grid grid-cols-1 gap-1.5 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-center sm:gap-5";
@@ -155,7 +155,7 @@ export function RegistrasiForm({
       <div className="grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-5 pt-2">
         <div className="hidden sm:block" />
         <button disabled={pending} className={`${uiPrimaryBtnCls} w-full sm:w-fit`}>
-          {pending ? "MENYIMPAN..." : "SIMPAN & CETAK BARCODE"}
+          {pending ? "MENYIMPAN..." : "SIMPAN & LANJUT TRACKING"}
         </button>
       </div>
     </form>

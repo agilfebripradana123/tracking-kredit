@@ -1,6 +1,8 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Printer } from "lucide-react";
 import { formatRupiah, formatWIB, getBadgeClass } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
@@ -169,9 +171,17 @@ function TrackingPageContent() {
             <div className="mb-4 flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
                 <h2 className="text-lg font-extrabold text-[#0B5394]">{app.debtorName}</h2>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                   <p className="font-mono text-xs font-semibold text-slate-700">{app.registrationNumber}</p>
                   <CopyRegButton text={app.registrationNumber} />
+                  <Link
+                    href={`/dashboard/registrasi/${app.id}/cetak-barcode`}
+                    target="_blank"
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-[#0B5394] transition hover:bg-slate-100"
+                  >
+                    <Printer className="h-3 w-3" />
+                    Cetak Barcode
+                  </Link>
                 </div>
               </div>
               <span className={`rounded-full border px-3 py-1 text-xs font-bold ${getBadgeClass(app.currentStatus.badgeColor)}`}>
@@ -187,12 +197,6 @@ function TrackingPageContent() {
               <p><b>HP DEBITUR:</b> {app.debtorPhone}</p>
               {app.marketingPhone && <p><b>HP MARKETING:</b> {app.marketingPhone}</p>}
             </div>
-            <h3 className="mt-5 mb-2 text-xs font-extrabold uppercase text-[#0B5394]">BERKAS KREDIT</h3>
-            <ul className="space-y-1 text-sm">
-              {app.documents.map((d) => (
-                <li key={d.id}><a className="font-semibold text-[#0B5394] underline" href={d.fileUrl} target="_blank">{d.fileName}</a></li>
-              ))}
-            </ul>
             <h3 className="mt-6 mb-3 text-xs font-extrabold uppercase text-[#0B5394]">◷ LINIMASA</h3>
             <ol className="relative border-l-2 border-[#65A30D] pl-5">
               {app.histories.map((h, i) => {
