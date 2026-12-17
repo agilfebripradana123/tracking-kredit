@@ -209,7 +209,7 @@ function TrackingPageContent() {
                         </span>
                       ) : isNoteOnly ? (
                         <span className="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
-                          Catatan ({h.status.name})
+                          Catatan
                         </span>
                       ) : (
                         <div className="text-sm font-bold text-slate-900">{h.status.name}</div>
