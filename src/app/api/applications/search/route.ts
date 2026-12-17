@@ -10,7 +10,22 @@ export async function GET(request: Request) {
     const application = await getApplicationForUser(user, registration);
     if (!application) return NextResponse.json({ error: "Nomor registrasi tidak ditemukan atau bukan milik unit Anda." }, { status: 404 });
     const statuses = await prisma.creditStatus.findMany({
-      where: { isActive: true, ...(user.role === "SUPER_ADMIN" ? {} : { allowedRole: user.role }) },
+      where: {
+        isActive: true,
+        ...(user.role === "SUPER_ADMIN" ? {} : { allowedRole: user.role }),
+        ...(user.role === "KASUBBAG_ANALIS"
+          ? {
+              code:
+                application.currentStatus.code === "REGISTRASI_BARU"
+                  ? "MULAI_ANALISA"
+                  : application.currentStatus.code === "SELESAI_ASSESSMENT"
+                    ? { in: ["ANALISA_SELESAI_KOMITE", "KEPUTUSAN_DITOLAK"] }
+                    : application.currentStatus.code === "ANALISA_SELESAI_KOMITE"
+                      ? { in: ["KEPUTUSAN_DISETUJUI", "KEPUTUSAN_DISETUJUI_PERUBAHAN", "KEPUTUSAN_DITOLAK"] }
+                      : undefined,
+            }
+          : {}),
+      },
       orderBy: { sortOrder: "asc" },
     });
     const gate = checkAnalystAndCompliance(application.histories);
