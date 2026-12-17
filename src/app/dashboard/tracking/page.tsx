@@ -281,7 +281,7 @@ function TrackingPageContent() {
               </button>
               <button
                 type="button"
-                disabled={submitting || !note.trim()}
+                disabled={submitting || !note.trim() || app.handoverReady}
                 onClick={saveNoteOnly}
                 className={uiSecondaryBtnCls}
               >
