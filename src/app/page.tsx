@@ -37,7 +37,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
                       id="registration"
                       name="registration"
                       defaultValue={registration}
-                      placeholder="Contoh: 001/600557/PST/12/2026"
+                      placeholder="Contoh: 001/600557/PST/XII/2026"
                       autoComplete="off"
                       required
                       autoFocus
