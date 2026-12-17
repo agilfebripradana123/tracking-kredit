@@ -57,36 +57,51 @@ export default async function TimelinePage({ params }: { params: Promise<{ id: s
       <SectionCard>
         <h2 className="mb-4 text-xs font-extrabold uppercase tracking-wider text-[#0B5394]">◷ Linimasa Proses</h2>
         <ol className="relative border-l-2 border-[#65A30D] pl-6">
-          {app.histories.map((h, i) => (
-            <li key={h.id} className="relative pb-7 last:pb-0">
-              <span className="absolute -left-[31px] top-1 h-4 w-4 rounded-full border-2 border-white bg-[#65A30D]" />
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${getBadgeClass(h.status.badgeColor)}`}>
-                  {h.status.name}
-                </span>
-                <span className="text-xs font-medium text-slate-500">{formatWIB(h.createdAt)}</span>
-              </div>
-              <p className="mt-2 text-sm font-semibold text-slate-900">
-                {h.user.fullName} · {h.user.role.replaceAll("_", " ")} · {h.unit.name}
-              </p>
-              {h.note && (
-                <div className="mt-2 w-full max-w-full overflow-hidden rounded-lg border-2 border-slate-300 bg-slate-50 p-3">
-                  <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm text-slate-700">{h.note}</p>
+          {app.histories.map((h, i) => {
+            const prevStatus = i > 0 ? app.histories[i - 1].status.name : null;
+            const isHandover = h.note?.startsWith("Serah terima / Lanjut Proses");
+            const isNoteOnly = !isHandover && prevStatus === h.status.name;
+            return (
+              <li key={h.id} className="relative pb-7 last:pb-0">
+                <span className="absolute -left-[31px] top-1 h-4 w-4 rounded-full border-2 border-white bg-[#65A30D]" />
+                <div className="flex flex-wrap items-center gap-2">
+                  {isHandover ? (
+                    <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                      Serah Terima
+                    </span>
+                  ) : isNoteOnly ? (
+                    <span className="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+                      Catatan ({h.status.name})
+                    </span>
+                  ) : (
+                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${getBadgeClass(h.status.badgeColor)}`}>
+                      {h.status.name}
+                    </span>
+                  )}
+                  <span className="text-xs font-medium text-slate-500">{formatWIB(h.createdAt)}</span>
                 </div>
-              )}
-              {h.documents.length > 0 && (
-                <div className="mt-2 text-xs font-semibold text-[#0B5394]">
-                  Lampiran:
-                  {h.documents.map((d) => (
-                    <a key={d.id} href={d.fileUrl} target="_blank" className="ml-2 underline">{d.fileName}</a>
-                  ))}
-                </div>
-              )}
-              {i < app.histories.length - 1 && (
-                <ChevronDown className="absolute -bottom-1 -left-[9px] h-4 w-4 rounded-full bg-white text-[#65A30D]" />
-              )}
-            </li>
-          ))}
+                <p className="mt-2 text-sm font-semibold text-slate-900">
+                  {h.user.fullName} · {h.user.role.replaceAll("_", " ")} · {h.unit.name}
+                </p>
+                {h.note && (
+                  <div className="mt-2 w-full max-w-full overflow-hidden rounded-lg border-2 border-slate-300 bg-slate-50 p-3">
+                    <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm text-slate-700">{h.note}</p>
+                  </div>
+                )}
+                {h.documents.length > 0 && (
+                  <div className="mt-2 text-xs font-semibold text-[#0B5394]">
+                    Lampiran:
+                    {h.documents.map((d) => (
+                      <a key={d.id} href={d.fileUrl} target="_blank" className="ml-2 underline">{d.fileName}</a>
+                    ))}
+                  </div>
+                )}
+                {i < app.histories.length - 1 && (
+                  <ChevronDown className="absolute -bottom-1 -left-[9px] h-4 w-4 rounded-full bg-white text-[#65A30D]" />
+                )}
+              </li>
+            );
+          })}
         </ol>
       </SectionCard>
     </div>

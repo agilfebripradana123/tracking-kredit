@@ -195,18 +195,35 @@ function TrackingPageContent() {
             </ul>
             <h3 className="mt-6 mb-3 text-xs font-extrabold uppercase text-[#0B5394]">◷ LINIMASA</h3>
             <ol className="relative border-l-2 border-[#65A30D] pl-5">
-              {app.histories.map((h) => (
-                <li key={h.id} className="relative pb-5 last:pb-0">
-                  <span className="absolute -left-[27px] top-1 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#65A30D]" />
-                  <div className="text-sm font-bold text-slate-900">{h.status.name}</div>
-                  <div className="text-xs text-slate-600">{formatWIB(h.createdAt)} · {h.user.fullName} ({h.unit.name})</div>
-                  {h.note && (
-                    <div className="mt-2 w-full max-w-full overflow-hidden rounded-lg border-2 border-slate-300 bg-slate-50 p-3">
-                      <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs text-slate-700">{h.note}</p>
+              {app.histories.map((h, i) => {
+                const prevStatus = i > 0 ? app.histories[i - 1].status.name : null;
+                const isHandover = h.note?.startsWith("Serah terima / Lanjut Proses");
+                const isNoteOnly = !isHandover && prevStatus === h.status.name;
+                return (
+                  <li key={h.id} className="relative pb-5 last:pb-0">
+                    <span className="absolute -left-[27px] top-1 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#65A30D]" />
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isHandover ? (
+                        <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                          Serah Terima
+                        </span>
+                      ) : isNoteOnly ? (
+                        <span className="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+                          Catatan ({h.status.name})
+                        </span>
+                      ) : (
+                        <div className="text-sm font-bold text-slate-900">{h.status.name}</div>
+                      )}
                     </div>
-                  )}
-                </li>
-              ))}
+                    <div className="mt-1 text-xs text-slate-600">{formatWIB(h.createdAt)} · {h.user.fullName} ({h.unit.name})</div>
+                    {h.note && (
+                      <div className="mt-2 w-full max-w-full overflow-hidden rounded-lg border-2 border-slate-300 bg-slate-50 p-3">
+                        <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs text-slate-700">{h.note}</p>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           </SectionCard>
           <SectionCard>
