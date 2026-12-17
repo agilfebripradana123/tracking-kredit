@@ -203,7 +203,7 @@ export async function updateApplicationStatus(user: SessionPayload, applicationI
   if (status.code === "VERIFIKASI_KABAG_LEGAL" && !["KEPUTUSAN_DISETUJUI", "KEPUTUSAN_DISETUJUI_PERUBAHAN"].some((code) => application.histories.some((history) => history.status.code === code))) {
     throw new Error("Keputusan komite belum dipilih.");
   }
-  const autoHandover = !status.isFinal && status.code !== "BERKAS_CAIR_DITERIMA_LEGAL";
+  const autoHandover = !status.isFinal && !["ANALISA_SELESAI_KOMITE", "BERKAS_CAIR_DITERIMA_LEGAL"].includes(status.code);
   return prisma.$transaction(async (tx) => {
     await tx.creditApplication.update({
       where: { id: application.id },
