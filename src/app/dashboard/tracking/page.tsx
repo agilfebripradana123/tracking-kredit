@@ -166,7 +166,7 @@ function TrackingPageContent() {
       {error && <p className="text-center text-sm font-semibold text-red-700">{error}</p>}
       {message && <p className="text-center text-sm font-semibold text-emerald-700">{message}</p>}
       {app && (
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid items-start gap-6 lg:grid-cols-3">
           <SectionCard className="lg:col-span-2">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
               <div>
@@ -230,14 +230,16 @@ function TrackingPageContent() {
               })}
             </ol>
           </SectionCard>
-          <SectionCard>
+          <SectionCard className="lg:sticky lg:top-6">
             <h2 className="mb-1 text-sm font-extrabold uppercase text-[#0B5394]">PERBARUI STATUS PROSES</h2>
             <p className="mb-4 text-xs text-slate-600">
               Pilih status berikutnya, isi Note bila diperlukan, lalu tekan <b>Simpan Perubahan Status</b>.
             </p>
             {!canProcess && (
               <div className="mb-4 rounded-lg border-2 border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-800">
-                {app.handoverReady
+                {app.currentStatus.isFinal
+                  ? "Proses kredit sudah selesai (Pengarsipan). Status & catatan dikunci."
+                  : app.handoverReady
                   ? "Berkas sudah diserahterimakan ke bagian berikutnya. Perubahan status & catatan dikunci untuk bagian Anda."
                   : "Menunggu serah terima / Lanjut Proses dari bagian sebelumnya. Tombol simpan dikunci sampai serah terima dilakukan."}
               </div>

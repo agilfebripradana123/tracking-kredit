@@ -15,10 +15,11 @@ export async function GET(request: Request) {
     });
     const gate = checkAnalystAndCompliance(application.histories);
     const canProcess =
-      user.role === "SUPER_ADMIN" ||
-      (application.handoverReady
-        ? application.currentStatus.allowedRole !== user.role
-        : application.currentStatus.allowedRole === user.role);
+      !application.currentStatus.isFinal &&
+      (user.role === "SUPER_ADMIN" ||
+        (application.handoverReady
+          ? application.currentStatus.allowedRole !== user.role
+          : application.currentStatus.allowedRole === user.role));
     const canHandover =
       !application.currentStatus.isFinal &&
       application.currentStatus.code !== "BERKAS_CAIR_DITERIMA_LEGAL" &&
