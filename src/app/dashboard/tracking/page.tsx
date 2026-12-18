@@ -253,7 +253,7 @@ function TrackingPageContent() {
             <div className="mt-5 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
-                disabled={submitting || !note.trim() || app.currentStatus.isFinal || (userRole !== "SUPER_ADMIN" && app.handoverReady)}
+                disabled={submitting || !note.trim() || !canProcess || app.currentStatus.isFinal}
                 onClick={saveNoteOnly}
                 className={uiSecondaryBtnCls}
               >
