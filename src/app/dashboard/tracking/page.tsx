@@ -75,6 +75,28 @@ function TrackingPageContent() {
   const selectedStatus = statuses.find((s) => s.id === statusId);
   const blockedByGate = Boolean(selectedStatus && selectedStatus.stage >= 2 && !gate.ready);
 
+  async function saveNoteOnly() {
+    if (!app || submitting || !note.trim()) {
+      if (!note.trim()) toast.error("Catatan tidak boleh kosong.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch(`/api/applications/${app.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "addNote", note: note.trim() }),
+      });
+      const data = await res.json().catch(() => ({ error: "Server tidak mengembalikan respons yang valid." }));
+      if (!res.ok) { toast.error(data.error || "Catatan gagal disimpan."); return; }
+      toast.success("Catatan berhasil disimpan tanpa meneruskan berkas.");
+      await search();
+      setNote("");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   async function submitStatus(targetStatusId: string, requireNote = false) {
     if (!app || !targetStatusId || submitting) return;
     if (requireNote && !note.trim()) {
@@ -187,7 +209,7 @@ function TrackingPageContent() {
           <SectionCard className="lg:sticky lg:top-6">
             <h2 className="mb-1 text-sm font-extrabold uppercase text-[#0B5394]">PERBARUI STATUS PROSES</h2>
             <p className="mb-4 text-xs leading-relaxed text-slate-600">
-              Pilih status berikutnya, isi catatan bila perlu, lalu klik <b>Simpan Status &amp; Lanjutkan</b>.
+              Isi catatan bila perlu. Klik <b>Simpan Catatan</b> untuk mencatat tanpa meneruskan, atau <b>Lanjutkan Proses</b> untuk mengganti status dan meneruskan berkas.
             </p>
             {!canProcess && (
               <div className="mb-4 rounded-lg border-2 border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-800">
@@ -228,14 +250,22 @@ function TrackingPageContent() {
                 className={uiTextareaCls}
               />
             </label>
-            <div className="mt-5 grid gap-2.5">
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={submitting || !note.trim() || app.currentStatus.isFinal || (userRole !== "SUPER_ADMIN" && app.handoverReady)}
+                onClick={saveNoteOnly}
+                className={uiSecondaryBtnCls}
+              >
+                {submitting ? "Menyimpan..." : "Simpan"}
+              </button>
               <button
                 type="button"
                 disabled={submitting || !canProcess || blockedByGate || !statusId || statusId === app.currentStatus.id}
                 onClick={() => setConfirmSave(true)}
                 className={uiPrimaryBtnCls}
               >
-                {submitting ? "Menyimpan..." : "Simpan Status & Lanjutkan"}
+                {submitting ? "Memproses..." : "Lanjutkan"}
               </button>
             </div>
           </SectionCard>
@@ -243,9 +273,9 @@ function TrackingPageContent() {
       )}
       <ConfirmModal
         open={confirmSave}
-        title="Simpan status & lanjutkan proses?"
-        description={`Status akan diubah ke "${selectedStatus?.name ?? ""}"${note.trim() ? ` dengan catatan: "${note.trim()}"` : ""}. Setelah disimpan, berkas otomatis diteruskan ke petugas berikutnya.`}
-        confirmLabel="Ya, Simpan & Lanjutkan"
+        title="Lanjutkan proses ke bagian berikutnya?"
+        description={`Status akan diubah ke "${selectedStatus?.name ?? ""}"${note.trim() ? ` dengan catatan: "${note.trim()}"` : ""}. Berkas akan diteruskan ke petugas berikutnya dan bagian Anda tidak dapat mengubahnya lagi.`}
+        confirmLabel="Ya, Lanjutkan"
         loading={submitting}
         onConfirm={() => submitStatus(statusId)}
         onCancel={() => setConfirmSave(false)}
