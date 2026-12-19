@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useTableControls } from "@/hooks/useTableControls";
 import { CopyRegButton, EmptyState, Pagination, SortableHeader, TableToolbar } from "@/components/ui/DataTable";
-import { formatDurationHours, formatRupiah, getBadgeClass } from "@/lib/format";
+import { formatDurationHours, getBadgeClass } from "@/lib/format";
 
 type App = { id: string; registrationNumber: string; debtorName: string; plafond: string | number; lastActionAt: string; unit: { code: string }; currentStatus: { name: string; badgeColor: string } };
 type Unit = { id: string; code: string; name: string; _count: { applications: number } };

@@ -6,7 +6,7 @@ import type { SessionPayload } from "../src/lib/auth";
 const prisma = new PrismaClient();
 const assert = (cond: unknown, msg: string) => { if (!cond) throw new Error(`E2E gagal: ${msg}`); };
 
-function toSession(u: { id: string; username: string; fullName: string; role: any; unitId: string; unit: { code: string; name: string; isHeadOffice: boolean } }): SessionPayload {
+function toSession(u: { id: string; username: string; fullName: string; role: SessionPayload["role"]; unitId: string; unit: { code: string; name: string; isHeadOffice: boolean } }): SessionPayload {
   return { userId: u.id, username: u.username, fullName: u.fullName, role: u.role, unitId: u.unitId, unitCode: u.unit.code, unitName: u.unit.name, isHeadOffice: u.unit.isHeadOffice };
 }
 

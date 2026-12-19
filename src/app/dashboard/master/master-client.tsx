@@ -10,7 +10,13 @@ type MasterData = { applicationCategories: { id: string; code: string; name: str
 export function MasterClient() {
   const [tab, setTab] = useState<"types" | "categories" | "statuses" | "users">("types"); const [data, setData] = useState<MasterData | null>(null); const [msg, setMsg] = useState("");
   async function load() { const res = await fetch("/api/master"); if (res.ok) setData(await res.json()); }
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/master").then(async (res) => {
+      if (active && res.ok) setData(await res.json());
+    });
+    return () => { active = false; };
+  }, []);
   async function post(payload: Record<string, unknown>) { setMsg(""); const res = await fetch("/api/master", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); if (res.ok) { setMsg(payload.action === "resetPassword" ? "Password direset ke: 12345678" : "Berhasil disimpan."); await load(); } }
   if (!data) return <p className="text-sm text-slate-500">Memuat master data...</p>;
   return <div className="space-y-5"><PageHeader title="Master Data" description="Kelola jenis kredit, kategori pengajuan, status proses, dan akun user." actions={msg ? <span className="text-sm font-medium text-emerald-700">{msg}</span> : undefined} /><div className="flex flex-wrap gap-2">{(["types", "categories", "statuses", "users"] as const).map(t => <button key={t} onClick={() => setTab(t)} className={tab === t ? uiPrimaryBtnCls : uiSecondaryBtnCls}>{t === "types" ? "Jenis Kredit" : t === "categories" ? "Kategori Pengajuan" : t === "statuses" ? "Status Kredit" : "User & Unit"}</button>)}</div>{tab === "types" && <TypesTable data={data.creditTypes} post={post} action="createCreditType" placeholder="Nama Jenis Kredit" />}{tab === "categories" && <TypesTable data={data.applicationCategories} post={post} action="createApplicationCategory" placeholder="Nama Kategori Pengajuan" />}{tab === "statuses" && <StatusesTable data={data.creditStatuses} />}{tab === "users" && <UsersTable data={data.users} post={post} />}</div>;

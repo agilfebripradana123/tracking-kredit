@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { CopyRegButton } from "@/components/ui/DataTable";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { uiDangerBtnCls, uiInputCls, uiLabelCls, uiPrimaryBtnCls, uiSecondaryBtnCls, uiSelectCls, uiSuccessBtnCls, uiTextareaCls } from "@/components/ui/FormPrimitives";
+import { uiInputCls, uiLabelCls, uiPrimaryBtnCls, uiSecondaryBtnCls, uiSelectCls, uiTextareaCls } from "@/components/ui/FormPrimitives";
 
 type Application = {
   id: string; registrationNumber: string; debtorName: string; debtorAddress: string;
@@ -40,8 +40,6 @@ function TrackingPageContent() {
   const [statusId, setStatusId] = useState("");
   const [gate, setGate] = useState<GateInfo>({ hasAnalyst: false, hasCompliance: false, ready: false });
   const [canProcess, setCanProcess] = useState(true);
-  const [canHandover, setCanHandover] = useState(false);
-  const [userRole, setUserRole] = useState("");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [confirmSave, setConfirmSave] = useState(false);
@@ -60,16 +58,24 @@ function TrackingPageContent() {
     setStatusId(data.statuses[0]?.id || "");
     setGate(data.gate || { hasAnalyst: false, hasCompliance: false, ready: false });
     setCanProcess(Boolean(data.canProcess));
-    setCanHandover(Boolean(data.canHandover));
-    setUserRole(data.userRole || "");
   }
 
   useEffect(() => {
-    if (initialReg) {
-      setNumber(initialReg);
-      void search(undefined, initialReg);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!initialReg) return;
+    let active = true;
+    fetch(`/api/applications/search?registration=${encodeURIComponent(initialReg)}`)
+      .then(async (res) => {
+        const text = await res.text();
+        const data = text ? JSON.parse(text) : {};
+        if (!active) return;
+        if (!res.ok) { setApp(null); toast.error(data.error || "Tidak ditemukan"); return; }
+        setApp(data.application);
+        setStatuses(data.statuses);
+        setStatusId(data.statuses[0]?.id || "");
+        setGate(data.gate || { hasAnalyst: false, hasCompliance: false, ready: false });
+        setCanProcess(Boolean(data.canProcess));
+      });
+    return () => { active = false; };
   }, [initialReg]);
 
   const selectedStatus = statuses.find((s) => s.id === statusId);
@@ -123,8 +129,6 @@ function TrackingPageContent() {
 
   const inputCls = uiInputCls;
   const labelCls = uiLabelCls;
-  const kasubbagLanjut = statuses.find((s) => s.code === "LANJUT_ASSESSMENT_KEPATUHAN");
-  const kasubbagTolak = statuses.find((s) => s.code === "KEPUTUSAN_DITOLAK");
 
   return (
     <div className="space-y-6">
