@@ -7,8 +7,14 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user || user.role !== "SUPER_ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const [creditTypes, applicationCategories, creditStatuses, units, users] = await Promise.all([
-    prisma.creditType.findMany({ orderBy: { sortOrder: "asc" } }),
-    prisma.applicationCategory.findMany({ orderBy: { sortOrder: "asc" } }),
+    prisma.creditType.findMany({
+      orderBy: { sortOrder: "asc" },
+      include: { _count: { select: { applications: true } } },
+    }),
+    prisma.applicationCategory.findMany({
+      orderBy: { sortOrder: "asc" },
+      include: { _count: { select: { applications: true } } },
+    }),
     prisma.creditStatus.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.unit.findMany({ orderBy: { code: "asc" } }),
     prisma.user.findMany({
