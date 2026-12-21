@@ -59,6 +59,21 @@ export function MasterClient() {
     status: r.isActive ? "Aktif" : "Nonaktif",
     usage: String(r._count?.applications ?? 0),
   })[k], "sortOrder");
+  const statusTable = useTableControls(data?.creditStatuses ?? [], (r, k) => ({
+    stage: r.stage,
+    sortOrder: r.sortOrder,
+    code: r.code,
+    name: r.name,
+    allowedRole: r.allowedRole,
+    sla: r.slaHours ?? 0,
+  })[k], "sortOrder");
+  const userTable = useTableControls(data?.users ?? [], (r, k) => ({
+    username: r.username,
+    fullName: r.fullName,
+    role: r.role,
+    unit: r.unit.name,
+    status: r.isActive ? "Aktif" : "Nonaktif",
+  })[k], "username");
 
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -330,7 +345,7 @@ export function MasterClient() {
                 </tr>
               </thead>
               <tbody>
-                {(t.visible as unknown as MasterData["creditStatuses"]).map((s) => (
+                {statusTable.visible.map((s) => (
                   <tr key={s.id} className="even:bg-slate-50/60 hover:bg-blue-50/60">
                     <td className="px-4 py-3.5">{s.sortOrder}</td>
                     <td className="px-4 py-3.5">{s.stage}</td>
@@ -351,21 +366,21 @@ export function MasterClient() {
       {tab === "users" && (
         <div className="rounded-2xl bg-white p-5 shadow-sm">
           <p className="mb-3 text-xs text-slate-500">Keterangan: tombol <b>Reset Password</b> mengatur ulang password user menjadi <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono font-bold text-[#0B5394]">12345678</code>.</p>
-          <TableToolbar query={t.query} onQueryChange={t.setSearch} placeholder="Cari username / nama / unit..." hasFilter={!!t.query} onReset={t.reset} />
+          <TableToolbar query={userTable.query} onQueryChange={userTable.setSearch} placeholder="Cari username / nama / unit..." hasFilter={!!userTable.query} onReset={userTable.reset} />
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[800px] text-left text-sm">
               <thead>
                 <tr>
-                  <SortableHeader label="Username" sortKey="username" activeKey={t.sortKey} direction={t.direction} onSort={t.sort} />
-                  <SortableHeader label="Nama" sortKey="fullName" activeKey={t.sortKey} direction={t.direction} onSort={t.sort} />
-                  <SortableHeader label="Role" sortKey="role" activeKey={t.sortKey} direction={t.direction} onSort={t.sort} />
-                  <SortableHeader label="Unit" sortKey="unit" activeKey={t.sortKey} direction={t.direction} onSort={t.sort} />
-                  <SortableHeader label="Status" sortKey="status" activeKey={t.sortKey} direction={t.direction} onSort={t.sort} />
+                  <SortableHeader label="Username" sortKey="username" activeKey={userTable.sortKey} direction={userTable.direction} onSort={userTable.sort} />
+                  <SortableHeader label="Nama" sortKey="fullName" activeKey={userTable.sortKey} direction={userTable.direction} onSort={userTable.sort} />
+                  <SortableHeader label="Role" sortKey="role" activeKey={userTable.sortKey} direction={userTable.direction} onSort={userTable.sort} />
+                  <SortableHeader label="Unit" sortKey="unit" activeKey={userTable.sortKey} direction={userTable.direction} onSort={userTable.sort} />
+                  <SortableHeader label="Status" sortKey="status" activeKey={userTable.sortKey} direction={userTable.direction} onSort={userTable.sort} />
                   <th className="px-4 py-3.5">Aksi</th>
                 </tr>
               </thead>
               <tbody>
-                {(t.visible as unknown as MasterData["users"]).map((u) => (
+                {userTable.visible.map((u) => (
                   <tr key={u.id} className="even:bg-slate-50/60 hover:bg-blue-50/60">
                     <td className="px-4 py-3.5 font-mono">{u.username}</td>
                     <td className="px-4 py-3.5">{u.fullName}</td>
@@ -380,8 +395,8 @@ export function MasterClient() {
               </tbody>
             </table>
           </div>
-          {!t.visible.length && <EmptyState onReset={t.reset} />}
-          <Pagination page={t.page} totalPages={t.totalPages} total={t.total} pageSize={t.pageSize} onPageChange={t.setPage} onPageSizeChange={t.setPageSize} />
+          {!userTable.visible.length && <EmptyState onReset={userTable.reset} />}
+          <Pagination page={userTable.page} totalPages={userTable.totalPages} total={userTable.total} pageSize={userTable.pageSize} onPageChange={userTable.setPage} onPageSizeChange={userTable.setPageSize} />
         </div>
       )}
 
