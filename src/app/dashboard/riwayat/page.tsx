@@ -22,7 +22,11 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
           </a>
         }
       />
-      <RiwayatTable rows={rows.map((r) => ({ ...r, plafond: Number(r.plafond), createdAt: r.createdAt.toISOString() }))} />
+      <RiwayatTable
+        rows={rows.map((r) => ({ ...r, plafond: Number(r.plafond), createdAt: r.createdAt.toISOString() }))}
+        currentUserId={user.userId}
+        currentUserRole={user.role}
+      />
     </div>
   );
 }

@@ -221,3 +221,21 @@ export async function updateApplicationStatus(user: SessionPayload, applicationI
     return tx.creditHistory.create({ data: { applicationId: application.id, statusId: status.id, userId: user.userId, unitId: user.unitId, note } });
   });
 }
+
+export async function deleteApplication(user: SessionPayload, applicationId: string) {
+  const application = await prisma.creditApplication.findUnique({
+    where: { id: applicationId },
+    include: { currentStatus: true },
+  });
+  if (!application) throw new Error("Pengajuan tidak ditemukan.");
+  if (user.role !== Role.SUPER_ADMIN) {
+    if (user.role !== Role.CUSTOMER_SERVICE || application.createdById !== user.userId) {
+      throw new Error("Anda tidak berwenang menghapus pengajuan ini.");
+    }
+    if (application.currentStatus.code !== "REGISTRASI_BARU") {
+      throw new Error("Pengajuan yang sudah diproses tidak dapat dihapus.");
+    }
+  }
+  await prisma.creditApplication.delete({ where: { id: application.id } });
+  return { deleted: true, id: application.id };
+}
