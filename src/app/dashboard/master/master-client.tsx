@@ -385,7 +385,7 @@ export function MasterClient() {
                     <td className="px-4 py-3.5 font-mono">{u.username}</td>
                     <td className="px-4 py-3.5">{u.fullName}</td>
                     <td className="px-4 py-3.5 text-xs">{u.role}</td>
-                    <td className="px-4 py-3.5">{u.unit.name}</td>
+                    <td className="px-4 py-3.5">{u.unit?.name ?? "-"}</td>
                     <td className="px-4 py-3.5">{u.isActive ? "Aktif" : "Nonaktif"}</td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <button title="Reset password ke 12345678" onClick={() => fetch("/api/master", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "resetPassword", userId: u.id }) }).then(async (res) => { if (res.ok) setMsg("Password direset ke: 12345678"); })} className="inline-flex items-center whitespace-nowrap rounded-lg border border-[#0B5394]/30 px-2.5 py-1 text-xs font-bold text-[#0B5394] hover:bg-blue-50">Reset Password</button>
