@@ -11,7 +11,7 @@ export default async function RegistrasiSayaPage() {
     redirect("/dashboard");
   }
   const [rows, creditTypes, applicationCategories] = await Promise.all([
-    listApplications(user, undefined, undefined, undefined, user.userId),
+    listApplications(user, undefined, undefined, undefined, user.role === "SUPER_ADMIN" ? undefined : user.userId),
     prisma.creditType.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
     prisma.applicationCategory.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
   ]);
@@ -19,8 +19,12 @@ export default async function RegistrasiSayaPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Registrasi Saya"
-        description="Daftar pengajuan kredit yang Anda buat. Anda dapat mengedit atau menghapus selama status masih Registrasi Baru."
+        title={user.role === "SUPER_ADMIN" ? "Kelola Registrasi" : "Registrasi Saya"}
+        description={
+          user.role === "SUPER_ADMIN"
+            ? "Kelola seluruh pengajuan kredit. Admin dapat mengedit atau menghapus pengajuan."
+            : "Daftar pengajuan kredit yang Anda buat. Anda dapat mengedit atau menghapus selama status masih Registrasi Baru."
+        }
       />
       <RegistrasiSayaClient
         rows={rows.map((r) => ({
