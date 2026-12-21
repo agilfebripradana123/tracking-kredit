@@ -11,7 +11,20 @@ export async function GET() {
     prisma.applicationCategory.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.creditStatus.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.unit.findMany({ orderBy: { code: "asc" } }),
-    prisma.user.findMany({ orderBy: { username: "asc" }, include: { unit: true } }),
+    prisma.user.findMany({
+      orderBy: { username: "asc" },
+      select: {
+        id: true,
+        username: true,
+        fullName: true,
+        role: true,
+        unitId: true,
+        isActive: true,
+        createdAt: true,
+        updatedAt: true,
+        unit: true,
+      },
+    }),
   ]);
   return NextResponse.json({ creditTypes, applicationCategories, creditStatuses, units, users });
 }

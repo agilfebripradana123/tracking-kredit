@@ -18,7 +18,13 @@ export interface SessionPayload {
 }
 
 function getSecretKey() {
-  const secret = process.env.JWT_SECRET || "dev-secret-change-in-production-32chars";
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("JWT_SECRET environment variable must be set in production.");
+    }
+    return new TextEncoder().encode("dev-secret-change-in-production-32chars");
+  }
   return new TextEncoder().encode(secret);
 }
 
