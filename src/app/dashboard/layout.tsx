@@ -15,7 +15,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     ...(user.role === "CUSTOMER_SERVICE" || user.role === "SUPER_ADMIN"
       ? [
           { href: "/dashboard/registrasi", label: "Register Baru", icon: "registrasi" as const },
-          { href: "/dashboard/registrasi-saya", label: "Registrasi Saya", icon: "registrasi" as const },
+          { href: "/dashboard/registrasi-saya", label: user.role === "SUPER_ADMIN" ? "Kelola Registrasi" : "Registrasi Saya", icon: "registrasi" as const },
         ]
       : []),
     { href: "/dashboard/tracking", label: "Tracking Berkas Kredit", icon: "tracking" },

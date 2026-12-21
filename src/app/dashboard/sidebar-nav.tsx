@@ -19,7 +19,7 @@ export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate
     <nav className="flex-1 space-y-1 overflow-y-auto pr-1">
       {items.map((item) => {
         const Icon = ICONS[item.icon];
-        const active = item.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(item.href);
+        const active = item.href === "/dashboard" ? pathname === "/dashboard" : pathname === item.href || pathname.startsWith(item.href + "/");
         return (
           <Link
             key={item.href}
