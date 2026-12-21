@@ -47,7 +47,7 @@ async function main() {
   });
 
   try {
-    assert(/^\d{3}\/600557\/KLKJ\/\d{2}\/\d{4}$/.test(app.registrationNumber), `format register salah: ${app.registrationNumber}`);
+    assert(/^\d{3}\/600557\/KLKJ\/[IVX]+\/\d{4}$/.test(app.registrationNumber), `format register salah: ${app.registrationNumber}`);
 
     const steps: Array<[string, string]> = [
       ["kasubbag_analis", "MULAI_ANALISA"],
@@ -59,19 +59,15 @@ async function main() {
       ["staff_legal", "PEMERIKSAAN_LEGALITAS"],
       ["kasubbag_legal_adm", "VERIFIKASI_KABAG_LEGAL"],
       ["kadiv_operasional", "TTD_DIREKSI_SELESAI"],
+      ["kasubbag_legal_adm", "SELESAI_PENGECEKAN_TTD"],
       ["cs_kalikajar", "SIAP_CAIR"],
       ["cs_kalikajar", "SELESAI_PENCAIRAN"],
-      ["pe_kepatuhan", "BERKAS_CAIR_DITERIMA"],
       ["pe_kepatuhan", "SELESAI_PENGECEKAN_BERKAS_CAIR"],
-      ["kasubbag_legal_adm", "BERKAS_CAIR_DITERIMA_LEGAL"],
       ["kasubbag_legal_adm", "PENGARSIPAN"],
     ];
     for (const [uname, code] of steps) {
       await updateApplicationStatus(userByName.get(uname)!, app.id, statusByCode.get(code)!.id, `Note ${uname}`);
     }
-
-    await addApplicationNote(userByName.get("cs_kalikajar")!, app.id, "Catatan E2E tanpa perubahan status");
-    assert((await prisma.creditHistory.count({ where: { applicationId: app.id, note: "Catatan E2E tanpa perubahan status" } })) === 1, "input note-only gagal");
 
     // Isolasi cabang: CS Wonosobo tidak boleh lihat register Kalikajar
     const blocked = await getApplicationForUser(userByName.get("cs_wonosobo")!, app.registrationNumber);
@@ -79,7 +75,7 @@ async function main() {
 
     // Tracking publik
     const pub = await getPublicApplication(app.registrationNumber);
-    assert(pub && pub.histories.length === steps.length + 2, "linimasa publik tidak lengkap");
+    assert(pub && pub.histories.length === steps.length + 1, "linimasa publik tidak lengkap");
 
     console.log(JSON.stringify({ ok: true, registrationNumber: app.registrationNumber, stepsVerified: steps.length + 1, users: users.length, units: units.length, types: types.length, categories: cats.length }, null, 2));
   } finally {

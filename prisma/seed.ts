@@ -281,6 +281,15 @@ const CREDIT_STATUSES: Array<{
     sortOrder: 340,
   },
   {
+    code: "SELESAI_PENGECEKAN_TTD",
+    name: "Selesai Pengecekan & TTD Direksi (Kasubbag Legal & Adm)",
+    stage: 3,
+    allowedRole: Role.KABAG_LEGAL,
+    badgeColor: "emerald",
+    isFinal: false,
+    sortOrder: 345,
+  },
+  {
     code: "BERKAS_SIAP_DICAIRKAN",
     name: "Berkas Siap Dicairkan",
     stage: 3,
