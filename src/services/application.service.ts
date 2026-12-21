@@ -1,6 +1,6 @@
 import { Role, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { canAccessAllUnits, SessionPayload } from "@/lib/auth";
+import { SessionPayload } from "@/lib/auth";
 
 const applicationInclude = {
   unit: true,
@@ -15,14 +15,13 @@ const applicationInclude = {
   },
 };
 
-function scope(user: SessionPayload): Prisma.CreditApplicationWhereInput {
-  return canAccessAllUnits(user) ? {} : { unitId: user.unitId };
+function scope(_user: SessionPayload): Prisma.CreditApplicationWhereInput {
+  return {};
 }
 
 export async function getDashboardData(user: SessionPayload) {
   const where = scope(user);
-  const [total, final, rejected, active, applications, units] = await Promise.all([
-    prisma.creditApplication.count({ where }),
+  const [final, rejected, active, applications, units] = await Promise.all([
     prisma.creditApplication.count({ where: { ...where, currentStatus: { isFinal: true } } }),
     prisma.creditApplication.count({ where: { ...where, currentStatus: { code: { in: ["KEPUTUSAN_DITOLAK", "DITOLAK"] } } } }),
     prisma.creditApplication.count({ where: { ...where, currentStatus: { isFinal: false } } }),
@@ -30,22 +29,35 @@ export async function getDashboardData(user: SessionPayload) {
       where: { ...where, currentStatus: { isFinal: false } },
       take: 20,
       orderBy: { lastActionAt: "asc" },
-      include: { unit: true, currentStatus: true },
+      select: {
+        id: true,
+        registrationNumber: true,
+        debtorName: true,
+        plafond: true,
+        lastActionAt: true,
+        unit: { select: { code: true, name: true } },
+        currentStatus: { select: { name: true, badgeColor: true } },
+      },
     }),
     prisma.unit.findMany({
-      where: canAccessAllUnits(user) ? { isActive: true } : { id: user.unitId },
+      where: { isActive: true },
       orderBy: { code: "asc" },
-      include: { _count: { select: { applications: true } } },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        _count: { select: { applications: true } },
+      },
     }),
   ]);
-  return { total, final, rejected, active, applications, units };
+  return { total: final + active, final, rejected, active, applications, units };
 }
 
 export async function listApplications(user: SessionPayload, search?: string, unitId?: string, statusId?: string) {
   const where: Prisma.CreditApplicationWhereInput = {
     ...scope(user),
     ...(search ? { OR: [{ debtorName: { contains: search } }, { registrationNumber: { contains: search } }] } : {}),
-    ...(canAccessAllUnits(user) && unitId ? { unitId } : {}),
+    ...(unitId ? { unitId } : {}),
     ...(statusId ? { currentStatusId: statusId } : {}),
   };
   return prisma.creditApplication.findMany({ where, orderBy: { createdAt: "desc" }, include: applicationInclude });
@@ -109,8 +121,8 @@ export async function createApplication(user: SessionPayload, input: {
 export async function addApplicationNote(user: SessionPayload, applicationId: string, note: string) {
   const cleanNote = note.trim();
   if (!cleanNote) throw new Error("Catatan tidak boleh kosong.");
-  const application = await prisma.creditApplication.findFirst({ where: { id: applicationId, ...scope(user) }, include: { currentStatus: true } });
-  if (!application) throw new Error("Pengajuan tidak ditemukan atau di luar unit Anda.");
+  const application = await prisma.creditApplication.findFirst({ where: { id: applicationId }, include: { currentStatus: true } });
+  if (!application) throw new Error("Pengajuan tidak ditemukan.");
   if (application.handoverReady && application.currentStatus.allowedRole === user.role && user.role !== Role.SUPER_ADMIN) throw new Error("Berkas sudah diserahterimakan. Catatan baru harus ditambahkan oleh bagian penerima.");
   return prisma.$transaction(async (tx) => {
     await tx.creditApplication.update({ where: { id: application.id }, data: { lastActionAt: new Date() } });
@@ -132,10 +144,10 @@ export function checkAnalystAndCompliance(
 
 export async function handoverApplication(user: SessionPayload, applicationId: string) {
   const application = await prisma.creditApplication.findFirst({
-    where: { id: applicationId, ...scope(user) },
+    where: { id: applicationId },
     include: { currentStatus: true },
   });
-  if (!application) throw new Error("Pengajuan tidak ditemukan atau di luar unit Anda.");
+  if (!application) throw new Error("Pengajuan tidak ditemukan.");
   if (user.role !== Role.SUPER_ADMIN && application.currentStatus.allowedRole !== user.role) {
     throw new Error("Hanya bagian yang sedang memegang berkas yang dapat menekan Lanjut Proses.");
   }
@@ -167,10 +179,10 @@ export async function handoverApplication(user: SessionPayload, applicationId: s
 
 export async function updateApplicationStatus(user: SessionPayload, applicationId: string, statusId: string, note?: string) {
   const application = await prisma.creditApplication.findFirst({
-    where: { id: applicationId, ...scope(user) },
+    where: { id: applicationId },
     include: { currentStatus: true, histories: { include: { status: true } } },
   });
-  if (!application) throw new Error("Pengajuan tidak ditemukan atau di luar unit Anda.");
+  if (!application) throw new Error("Pengajuan tidak ditemukan.");
   const status = await prisma.creditStatus.findFirst({ where: { id: statusId, isActive: true } });
   if (!status) throw new Error("Status tidak valid.");
   if (user.role !== Role.SUPER_ADMIN && status.allowedRole !== user.role) throw new Error("Role tidak berwenang memilih status ini.");

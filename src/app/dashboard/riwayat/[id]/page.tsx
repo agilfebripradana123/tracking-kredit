@@ -14,7 +14,7 @@ export default async function TimelinePage({ params }: { params: Promise<{ id: s
   if (!user) return null;
   const { id } = await params;
   const app = await prisma.creditApplication.findFirst({
-    where: { id, ...(user.isHeadOffice || user.role === "SUPER_ADMIN" || user.role === "DIREKSI" ? {} : { unitId: user.unitId }) },
+    where: { id },
     include: {
       histories: { orderBy: { createdAt: "asc" }, include: { status: true, user: true, unit: true, documents: true } },
       currentStatus: true,

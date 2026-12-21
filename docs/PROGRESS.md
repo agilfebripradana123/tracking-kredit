@@ -82,6 +82,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Input pencarian `TableToolbar` diseragamkan ke `uiInputCls` (`pl-10 pr-8`) dan sidebar desktop dikunci `md:fixed md:inset-y-3 md:left-4 md:w-64` dengan `md:pl-72` pada konten utama; border card/tabel/sidebar dipertebal ke `border-2 border-slate-300`, sedangkan teks non-form tetap normal.
 - Alur Tracking & Serah Terima disempurnakan: redirect otomatis setelah registrasi langsung ke `/dashboard/tracking?registration=...`, tombol **Cetak Barcode** dipindah ke detail Tracking & Riwayat, bagian `BERKAS KREDIT` dihilangkan dari Tracking, panel Keputusan Cepat Kasubbag Analis dihapus agar satu jalur simpan, linimasa membedakan Perubahan Status / `Catatan` / `Serah Terima`, dan pengirim dikunci (`Simpan Perubahan Status`, `Simpan Note Saja`, `Lanjut Proses`) setelah serah terima atau pada status final (`Pengarsipan`) dan `BERKAS_CAIR_DITERIMA_LEGAL`.
 - Format bulan pada nomor registrasi diubah ke angka Romawi (`I`–`XII`) dan dropdown `uiSelectCls` menggunakan native browser arrow agar ikon dropdown selalu terlihat jelas.
+- Akses global lintas seluruh 16 unit/cabang dibuka: penguncian filter `unitId` dihapus di `src/services/application.service.ts`, `src/app/api/uploads/route.ts`, `src/app/api/applications/search/route.ts`, dan `src/app/dashboard/riwayat/[id]/page.tsx` sehingga setiap user dapat melihat, melacak, dan memproses berkas lintas cabang sesuai role & state machine, dengan audit trail `CreditHistory` tetap mencatat `userId`, role, dan `unitId` pemroses.
 
 ---
 

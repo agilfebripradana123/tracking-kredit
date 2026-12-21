@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { getCurrentUser, canAccessAllUnits } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -18,10 +18,10 @@ export async function POST(request: Request) {
   if (!applicationId || files.length === 0) return NextResponse.json({ ok: true, count: 0 });
 
   const app = await prisma.creditApplication.findFirst({
-    where: { id: applicationId, ...(canAccessAllUnits(user) ? {} : { unitId: user.unitId }) },
+    where: { id: applicationId },
     select: { id: true },
   });
-  if (!app) return NextResponse.json({ error: "Pengajuan tidak ditemukan atau di luar unit Anda." }, { status: 403 });
+  if (!app) return NextResponse.json({ error: "Pengajuan tidak ditemukan." }, { status: 403 });
 
   for (const file of files) {
     if (file.size > MAX_FILE_SIZE) {
