@@ -56,6 +56,9 @@ export async function GET(request: Request) {
         ...(user.role === "KABAG_LEGAL"
           ? {
               code:
+                application.currentStatus.code === "ANALISA_SELESAI_KOMITE" ||
+                application.currentStatus.code === "PEMERIKSAAN_JAMINAN" ||
+                application.currentStatus.code === "POTONGAN_DAN_SPPK" ||
                 application.currentStatus.code === "PEMERIKSAAN_LEGALITAS"
                   ? "VERIFIKASI_KABAG_LEGAL"
                   : application.currentStatus.code === "TTD_DIREKSI_SELESAI"
@@ -95,7 +98,8 @@ export async function GET(request: Request) {
         ...(user.role === "ADMIN_KREDIT"
           ? {
               code:
-                application.currentStatus.code === "ANALISA_SELESAI_KOMITE"
+                application.currentStatus.code === "ANALISA_SELESAI_KOMITE" ||
+                application.currentStatus.code === "PEMERIKSAAN_JAMINAN"
                   ? "POTONGAN_DAN_SPPK"
                   : { in: [] as string[] },
             }
@@ -103,7 +107,8 @@ export async function GET(request: Request) {
         ...(user.role === "ADMIN_LEGAL"
           ? {
               code:
-                application.currentStatus.code === "ANALISA_SELESAI_KOMITE"
+                application.currentStatus.code === "ANALISA_SELESAI_KOMITE" ||
+                application.currentStatus.code === "POTONGAN_DAN_SPPK"
                   ? "PEMERIKSAAN_LEGALITAS"
                   : { in: [] as string[] },
             }
