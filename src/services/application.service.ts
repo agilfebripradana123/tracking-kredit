@@ -53,12 +53,13 @@ export async function getDashboardData(user: SessionPayload) {
   return { total: final + active, final, rejected, active, applications, units };
 }
 
-export async function listApplications(user: SessionPayload, search?: string, unitId?: string, statusId?: string) {
+export async function listApplications(user: SessionPayload, search?: string, unitId?: string, statusId?: string, createdById?: string) {
   const where: Prisma.CreditApplicationWhereInput = {
     ...scope(user),
     ...(search ? { OR: [{ debtorName: { contains: search } }, { registrationNumber: { contains: search } }] } : {}),
     ...(unitId ? { unitId } : {}),
     ...(statusId ? { currentStatusId: statusId } : {}),
+    ...(createdById ? { createdById } : {}),
   };
   return prisma.creditApplication.findMany({ where, orderBy: { createdAt: "desc" }, include: applicationInclude });
 }
@@ -219,6 +220,46 @@ export async function updateApplicationStatus(user: SessionPayload, applicationI
       data: { currentStatusId: status.id, handoverReady: autoHandover, lastActionAt: new Date() },
     });
     return tx.creditHistory.create({ data: { applicationId: application.id, statusId: status.id, userId: user.userId, unitId: user.unitId, note } });
+  });
+}
+
+export async function editApplication(
+  user: SessionPayload,
+  applicationId: string,
+  input: {
+    debtorName: string;
+    debtorAddress: string;
+    debtorPhone: string;
+    plafond: number;
+    tenorMonths: number;
+    creditTypeId: string;
+    applicationCategoryId?: string | null;
+  },
+) {
+  const application = await prisma.creditApplication.findUnique({
+    where: { id: applicationId },
+    include: { currentStatus: true },
+  });
+  if (!application) throw new Error("Pengajuan tidak ditemukan.");
+  if (user.role !== Role.SUPER_ADMIN) {
+    if (user.role !== Role.CUSTOMER_SERVICE || application.createdById !== user.userId) {
+      throw new Error("Anda tidak berwenang mengubah pengajuan ini.");
+    }
+    if (application.currentStatus.code !== "REGISTRASI_BARU") {
+      throw new Error("Pengajuan yang sudah diproses tidak dapat diubah.");
+    }
+  }
+  return prisma.creditApplication.update({
+    where: { id: application.id },
+    data: {
+      debtorName: input.debtorName.trim(),
+      debtorAddress: input.debtorAddress.trim(),
+      debtorPhone: input.debtorPhone.trim(),
+      plafond: input.plafond,
+      tenorMonths: input.tenorMonths,
+      creditTypeId: input.creditTypeId,
+      applicationCategoryId: input.applicationCategoryId || null,
+    },
   });
 }
 

@@ -12,7 +12,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!user) redirect("/login");
   const pathItems: NavItem[] = [
     { href: "/dashboard", label: user.role === "CUSTOMER_SERVICE" ? "Dashboard" : "Register Masuk", icon: "dashboard" },
-    ...(user.role === "CUSTOMER_SERVICE" || user.role === "SUPER_ADMIN" ? [{ href: "/dashboard/registrasi", label: "Register Baru", icon: "registrasi" as const }] : []),
+    ...(user.role === "CUSTOMER_SERVICE" || user.role === "SUPER_ADMIN"
+      ? [
+          { href: "/dashboard/registrasi", label: "Register Baru", icon: "registrasi" as const },
+          { href: "/dashboard/registrasi-saya", label: "Registrasi Saya", icon: "registrasi" as const },
+        ]
+      : []),
     { href: "/dashboard/tracking", label: "Tracking Berkas Kredit", icon: "tracking" },
     { href: "/dashboard/riwayat", label: "Riwayat Register Kredit", icon: "riwayat" },
     ...(user.role === "SUPER_ADMIN" ? [{ href: "/dashboard/master", label: "Master Data", icon: "master" as const }] : []),
