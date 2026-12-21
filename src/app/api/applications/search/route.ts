@@ -2,6 +2,24 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { checkAnalystAndCompliance, getApplicationForUser } from "@/services/application.service";
 import { prisma } from "@/lib/prisma";
+const WORKFLOW_STATUS_CODES = [
+  "REGISTRASI_BARU",
+  "MULAI_ANALISA",
+  "PROSES_ANALISA",
+  "ASSESSMENT_KEPATUHAN",
+  "ANALISA_SELESAI_KOMITE",
+  "PEMERIKSAAN_JAMINAN",
+  "POTONGAN_DAN_SPPK",
+  "PEMERIKSAAN_LEGALITAS",
+  "VERIFIKASI_KABAG_LEGAL",
+  "TTD_DIREKSI_SELESAI",
+  "SELESAI_PENGECEKAN_TTD",
+  "SIAP_CAIR",
+  "SELESAI_PENCAIRAN",
+  "SELESAI_PENGECEKAN_BERKAS_CAIR",
+  "PENGARSIPAN",
+];
+
 export async function GET(request: Request) {
   try {
     const user = await getCurrentUser();
@@ -12,7 +30,7 @@ export async function GET(request: Request) {
     const statuses = await prisma.creditStatus.findMany({
       where: {
         isActive: true,
-        ...(user.role === "SUPER_ADMIN" ? {} : { allowedRole: user.role }),
+        ...(user.role === "SUPER_ADMIN" ? { code: { in: WORKFLOW_STATUS_CODES } } : { allowedRole: user.role }),
         ...(user.role === "CUSTOMER_SERVICE"
           ? {
               code:
