@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { useTableControls } from "@/hooks/useTableControls";
 import { CopyRegButton, EmptyState, Pagination, SortableHeader, TableToolbar } from "@/components/ui/DataTable";
@@ -74,10 +74,15 @@ export function RegistrasiSayaClient({
     setDebtorName(r.debtorName);
     setDebtorAddress(r.debtorAddress);
     setDebtorPhone(r.debtorPhone);
-    setPlafond(String(r.plafond));
+    setPlafond(new Intl.NumberFormat("id-ID").format(r.plafond));
     setTenorMonths(String(r.tenorMonths));
     setCreditTypeId(r.creditTypeId);
     setApplicationCategoryId(r.applicationCategoryId || "");
+  }
+
+  function handlePlafondChange(val: string) {
+    const digits = val.replace(/\D/g, "");
+    setPlafond(digits ? new Intl.NumberFormat("id-ID").format(Number(digits)) : "");
   }
 
   async function handleSaveEdit(e: React.FormEvent) {
@@ -207,32 +212,67 @@ export function RegistrasiSayaClient({
 
       {editTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-extrabold text-[#0B5394]">Edit Pengajuan</h3>
-            <p className="mt-0.5 font-mono text-xs font-semibold text-slate-500">{editTarget.registrationNumber}</p>
-            <form onSubmit={handleSaveEdit} className="mt-4 space-y-3">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border-2 border-slate-300 bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-extrabold text-[#0B5394]">Edit Pengajuan</h3>
+                <p className="mt-0.5 font-mono text-xs font-semibold text-slate-500">{editTarget.registrationNumber}</p>
+              </div>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => setEditTarget(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                aria-label="Tutup"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveEdit} className="mt-4 space-y-3.5">
               <div>
                 <label className={uiLabelCls}>Nama Debitur</label>
-                <input required value={debtorName} onChange={(e) => setDebtorName(e.target.value)} className={uiInputCls} />
+                <input required value={debtorName} onChange={(e) => setDebtorName(e.target.value)} placeholder="Nama lengkap debitur" className={uiInputCls} />
               </div>
               <div>
                 <label className={uiLabelCls}>Alamat</label>
-                <input required value={debtorAddress} onChange={(e) => setDebtorAddress(e.target.value)} className={uiInputCls} />
+                <input required value={debtorAddress} onChange={(e) => setDebtorAddress(e.target.value)} placeholder="Alamat lengkap debitur" className={uiInputCls} />
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className={uiLabelCls}>No. HP Debitur</label>
-                  <input required value={debtorPhone} onChange={(e) => setDebtorPhone(e.target.value)} className={uiInputCls} />
+                  <input required type="tel" value={debtorPhone} onChange={(e) => setDebtorPhone(e.target.value)} placeholder="08xxxxxxxxxx" className={uiInputCls} />
                 </div>
                 <div>
-                  <label className={uiLabelCls}>Plafon (Rp)</label>
-                  <input required type="number" min={1} value={plafond} onChange={(e) => setPlafond(e.target.value)} className={uiInputCls} />
+                  <label className={uiLabelCls}>Plafon</label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm font-bold text-slate-500">Rp</span>
+                    <input
+                      required
+                      type="text"
+                      inputMode="numeric"
+                      value={plafond}
+                      onChange={(e) => handlePlafondChange(e.target.value)}
+                      placeholder="50.000.000"
+                      className={`${uiInputCls} pl-10 tabular-nums`}
+                    />
+                  </div>
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className={uiLabelCls}>Jangka Waktu (Bulan)</label>
-                  <input required type="number" min={1} value={tenorMonths} onChange={(e) => setTenorMonths(e.target.value)} className={uiInputCls} />
+                  <label className={uiLabelCls}>Jangka Waktu</label>
+                  <div className="relative">
+                    <input
+                      required
+                      type="number"
+                      min={1}
+                      value={tenorMonths}
+                      onChange={(e) => setTenorMonths(e.target.value)}
+                      placeholder="12"
+                      className={`${uiInputCls} pr-16 tabular-nums`}
+                    />
+                    <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-xs font-extrabold uppercase text-slate-400">Bulan</span>
+                  </div>
                 </div>
                 <div>
                   <label className={uiLabelCls}>Jenis Kredit</label>
