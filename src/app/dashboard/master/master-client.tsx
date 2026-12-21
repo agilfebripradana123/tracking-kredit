@@ -331,17 +331,17 @@ export function MasterClient() {
 
       {tab === "statuses" && (
         <div className="rounded-2xl bg-white p-5 shadow-sm">
-          <TableToolbar query={t.query} onQueryChange={t.setSearch} placeholder="Cari status / kode / role..." hasFilter={!!t.query} onReset={t.reset} />
+          <TableToolbar query={statusTable.query} onQueryChange={statusTable.setSearch} placeholder="Cari status / kode / role..." hasFilter={!!statusTable.query} onReset={statusTable.reset} />
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-sm">
               <thead>
                 <tr>
-                  <SortableHeader label="Urutan" sortKey="sortOrder" activeKey={t.sortKey} direction={t.direction} onSort={t.sort} />
-                  <SortableHeader label="Tahap" sortKey="stage" activeKey={t.sortKey} direction={t.direction} onSort={t.sort} />
-                  <SortableHeader label="Kode" sortKey="code" activeKey={t.sortKey} direction={t.direction} onSort={t.sort} />
-                  <SortableHeader label="Nama" sortKey="name" activeKey={t.sortKey} direction={t.direction} onSort={t.sort} />
-                  <SortableHeader label="Role" sortKey="allowedRole" activeKey={t.sortKey} direction={t.direction} onSort={t.sort} />
-                  <SortableHeader label="SLA (Jam)" sortKey="sla" align="right" activeKey={t.sortKey} direction={t.direction} onSort={t.sort} />
+                  <SortableHeader label="Urutan" sortKey="sortOrder" activeKey={statusTable.sortKey} direction={statusTable.direction} onSort={statusTable.sort} />
+                  <SortableHeader label="Tahap" sortKey="stage" activeKey={statusTable.sortKey} direction={statusTable.direction} onSort={statusTable.sort} />
+                  <SortableHeader label="Kode" sortKey="code" activeKey={statusTable.sortKey} direction={statusTable.direction} onSort={statusTable.sort} />
+                  <SortableHeader label="Nama" sortKey="name" activeKey={statusTable.sortKey} direction={statusTable.direction} onSort={statusTable.sort} />
+                  <SortableHeader label="Role" sortKey="allowedRole" activeKey={statusTable.sortKey} direction={statusTable.direction} onSort={statusTable.sort} />
+                  <SortableHeader label="SLA (Jam)" sortKey="sla" align="right" activeKey={statusTable.sortKey} direction={statusTable.direction} onSort={statusTable.sort} />
                 </tr>
               </thead>
               <tbody>
@@ -358,8 +358,8 @@ export function MasterClient() {
               </tbody>
             </table>
           </div>
-          {!t.visible.length && <EmptyState onReset={t.reset} />}
-          <Pagination page={t.page} totalPages={t.totalPages} total={t.total} pageSize={t.pageSize} onPageChange={t.setPage} onPageSizeChange={t.setPageSize} />
+          {!statusTable.visible.length && <EmptyState onReset={statusTable.reset} />}
+          <Pagination page={statusTable.page} totalPages={statusTable.totalPages} total={statusTable.total} pageSize={statusTable.pageSize} onPageChange={statusTable.setPage} onPageSizeChange={statusTable.setPageSize} />
         </div>
       )}
 
