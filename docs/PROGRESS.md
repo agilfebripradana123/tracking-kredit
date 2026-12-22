@@ -84,6 +84,7 @@ Dokumen ini mencatat status fase pengembangan, riwayat perubahan file, dan catat
 - Format bulan pada nomor registrasi diubah ke angka Romawi (`I`–`XII`) dan dropdown `uiSelectCls` menggunakan native browser arrow agar ikon dropdown selalu terlihat jelas.
 - Akses global lintas seluruh 16 unit/cabang dibuka: penguncian filter `unitId` dihapus di `src/services/application.service.ts`, `src/app/api/uploads/route.ts`, `src/app/api/applications/search/route.ts`, dan `src/app/dashboard/riwayat/[id]/page.tsx` sehingga setiap user dapat melihat, melacak, dan memproses berkas lintas cabang sesuai role & state machine, dengan audit trail `CreditHistory` tetap mencatat `userId`, role, dan `unitId` pemroses.
 - CRUD penuh **Jenis Kredit (`CreditType`)** & **Kategori Pengajuan (`ApplicationCategory`)** ditambahkan khusus `SUPER_ADMIN` di `/dashboard/master` beserta endpoint `/api/master/credit-types` dan `/api/master/application-categories` (validasi kode unik, edit, toggle aktif/nonaktif, pengaman relasi saat hapus, jumlah pemakaian `_count`).
+- Status keputusan `KASUBBAG_ANALIS` (`KEPUTUSAN_DISETUJUI`, `KEPUTUSAN_DISETUJUI_PERUBAHAN`, `KEPUTUSAN_DITOLAK`) dikembalikan ke daftar `WORKFLOW_STATUS_CODES` API dengan label baru (**ACC sesuai pengajuan**, **ACC tidak sesuai pengajuan**, **Berkas Ditolak**), label diselaraskan di `prisma/seed.ts`, guardrail ACC wajib analis & kepatuhan lengkap, ACC perubahan wajib note konfirmasi, dan `DITOLAK` final wajib alasan penolakan.
 
 ---
 

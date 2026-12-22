@@ -8,6 +8,9 @@ const WORKFLOW_STATUS_CODES = [
   "PROSES_ANALISA",
   "ASSESSMENT_KEPATUHAN",
   "ANALISA_SELESAI_KOMITE",
+  "KEPUTUSAN_DISETUJUI",
+  "KEPUTUSAN_DISETUJUI_PERUBAHAN",
+  "KEPUTUSAN_DITOLAK",
   "PEMERIKSAAN_JAMINAN",
   "POTONGAN_DAN_SPPK",
   "PEMERIKSAAN_LEGALITAS",
@@ -27,6 +30,7 @@ export async function GET(request: Request) {
     const registration = new URL(request.url).searchParams.get("registration") || "";
     const application = await getApplicationForUser(user, registration);
     if (!application) return NextResponse.json({ error: "Nomor registrasi tidak ditemukan." }, { status: 404 });
+    const gate = checkAnalystAndCompliance(application.histories);
     const statuses = await prisma.creditStatus.findMany({
       where: {
         isActive: true,
@@ -35,7 +39,6 @@ export async function GET(request: Request) {
       },
       orderBy: { sortOrder: "asc" },
     });
-    const gate = checkAnalystAndCompliance(application.histories);
     const canProcess =
       !application.currentStatus.isFinal &&
       (user.role === "SUPER_ADMIN" ||

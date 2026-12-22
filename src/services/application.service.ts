@@ -207,7 +207,16 @@ export async function updateApplicationStatus(user: SessionPayload, applicationI
   if (status.code === "KEPUTUSAN_DITOLAK" && !note?.trim()) {
     throw new Error("Alasan penolakan wajib diisi pada kolom Note.");
   }
-  if (status.stage >= 2) {
+  if (status.code === "KEPUTUSAN_DISETUJUI_PERUBAHAN" && !note?.trim()) {
+    throw new Error("Konfirmasi perubahan kepada debitur wajib dicatat pada kolom Note.");
+  }
+  if (["KEPUTUSAN_DISETUJUI", "KEPUTUSAN_DISETUJUI_PERUBAHAN"].includes(status.code)) {
+    const gate = checkAnalystAndCompliance(application.histories);
+    if (!gate.ready) {
+      throw new Error("Keputusan kredit belum dapat dipilih sebelum Usulan Analis dan Assessment Kepatuhan lengkap.");
+    }
+  }
+  if (status.stage >= 2 || ["KEPUTUSAN_DISETUJUI", "KEPUTUSAN_DISETUJUI_PERUBAHAN"].includes(status.code)) {
     const gate = checkAnalystAndCompliance(application.histories);
     if (!gate.ready) {
       throw new Error("Proses kredit belum dapat dilanjutkan karena Usulan Analis dan/atau Assessment Kepatuhan belum lengkap.");

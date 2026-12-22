@@ -143,7 +143,7 @@ const CREDIT_STATUSES: Array<{
   },
   {
     code: "KEPUTUSAN_DISETUJUI",
-    name: "Keputusan: Disetujui",
+    name: "ACC sesuai pengajuan",
     stage: 1,
     allowedRole: Role.KASUBBAG_ANALIS,
     badgeColor: "emerald",
@@ -152,7 +152,7 @@ const CREDIT_STATUSES: Array<{
   },
   {
     code: "KEPUTUSAN_DISETUJUI_PERUBAHAN",
-    name: "Keputusan: Disetujui Dengan Perubahan",
+    name: "ACC tidak sesuai pengajuan",
     stage: 1,
     allowedRole: Role.KASUBBAG_ANALIS,
     badgeColor: "amber",
@@ -161,7 +161,7 @@ const CREDIT_STATUSES: Array<{
   },
   {
     code: "KEPUTUSAN_DITOLAK",
-    name: "Keputusan: Ditolak",
+    name: "Berkas Ditolak",
     stage: 1,
     allowedRole: Role.KASUBBAG_ANALIS,
     badgeColor: "red",
