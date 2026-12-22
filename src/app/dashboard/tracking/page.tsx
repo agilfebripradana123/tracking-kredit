@@ -261,7 +261,7 @@ function TrackingPageContent() {
                 onClick={saveNoteOnly}
                 className={uiSecondaryBtnCls}
               >
-                {submitting ? "Menyimpan..." : "Simpan"}
+                {submitting ? "Menyimpan..." : "Simpan Catatan"}
               </button>
               <button
                 type="button"
