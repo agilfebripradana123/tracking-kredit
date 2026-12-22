@@ -269,7 +269,7 @@ function TrackingPageContent() {
                 onClick={() => setConfirmSave(true)}
                 className={uiPrimaryBtnCls}
               >
-                {submitting ? "Memproses..." : "Lanjutkan"}
+                {submitting ? "Memproses..." : "Lanjutkan Proses"}
               </button>
             </div>
           </SectionCard>
