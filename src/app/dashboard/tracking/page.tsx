@@ -141,18 +141,18 @@ function TrackingPageContent() {
           placeholder="Nomor Registrasi"
           className={`${inputCls} min-w-[0]`}
         />
-        <button className={`${uiPrimaryBtnCls} shrink-0 whitespace-nowrap`}>
+        <button className={`${uiPrimaryBtnCls} w-full shrink-0 whitespace-nowrap sm:w-auto`}>
           Lacak Kredit
         </button>
       </form>
       {app && (
-        <div className="grid items-start gap-6 lg:grid-cols-3">
-          <SectionCard className="lg:col-span-2">
-            <div className="mb-4 flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
-              <div>
-                <h2 className="text-lg font-extrabold text-[#0B5394]">{app.debtorName}</h2>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                  <p className="font-mono text-xs font-semibold text-slate-700">{app.registrationNumber}</p>
+        <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-3">
+          <SectionCard className="min-w-0 lg:col-span-2">
+            <div className="mb-4 flex flex-col items-start justify-between gap-2.5 border-b border-slate-200 pb-3 sm:flex-row sm:flex-wrap">
+              <div className="min-w-0 w-full sm:w-auto">
+                <h2 className="break-words text-lg font-extrabold text-[#0B5394]">{app.debtorName}</h2>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <p className="break-all font-mono text-xs font-semibold text-slate-700">{app.registrationNumber}</p>
                   <CopyRegButton text={app.registrationNumber} />
                   <Link
                     href={`/dashboard/registrasi/${app.id}/cetak-barcode`}
@@ -164,11 +164,11 @@ function TrackingPageContent() {
                   </Link>
                 </div>
               </div>
-              <span className={`rounded-full border px-3 py-1 text-xs font-bold ${getBadgeClass(app.currentStatus.badgeColor)}`}>
+              <span className={`max-w-full break-words rounded-full border px-3 py-1 text-xs font-bold ${getBadgeClass(app.currentStatus.badgeColor)}`}>
                 {app.currentStatus.name}
               </span>
             </div>
-            <div className="grid gap-3 text-sm md:grid-cols-2">
+            <div className="grid gap-3 break-words text-sm md:grid-cols-2">
               <p><b>ALAMAT:</b> {app.debtorAddress}</p>
               <p><b>PLAFON:</b> {formatRupiah(Number(app.plafond))}</p>
               <p><b>JANGKA WAKTU:</b> {app.tenorMonths} BULAN</p>
@@ -210,7 +210,7 @@ function TrackingPageContent() {
               })}
             </ol>
           </SectionCard>
-          <SectionCard className="lg:sticky lg:top-6">
+          <SectionCard className="min-w-0 lg:sticky lg:top-6">
             <h2 className="mb-1 text-sm font-extrabold uppercase text-[#0B5394]">PERBARUI STATUS PROSES</h2>
             <p className="mb-4 text-xs leading-relaxed text-slate-600">
               Isi catatan bila perlu. Klik <b>Simpan Catatan</b> untuk mencatat tanpa meneruskan, atau <b>Lanjutkan Proses</b> untuk mengganti status dan meneruskan berkas.
@@ -254,7 +254,7 @@ function TrackingPageContent() {
                 className={uiTextareaCls}
               />
             </label>
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
+            <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <button
                 type="button"
                 disabled={submitting || !note.trim() || !canProcess || app.currentStatus.isFinal}
