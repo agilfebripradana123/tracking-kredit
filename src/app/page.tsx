@@ -11,26 +11,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
   return (
     <main className="min-h-screen bg-slate-50 font-sans text-slate-900">
       <header className="border-b-4 border-[#0B5394] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-3.5 md:px-8">
-          <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={520} height={138} className="h-14 w-auto object-contain sm:h-20" priority />
-          <Link href="/login" className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-md bg-[#0B5394] px-3 py-2 text-xs font-semibold sm:px-4 sm:text-sm text-white transition-colors hover:bg-[#083B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5394]">
-            <LogIn className="h-4 w-4" /> Login petugas
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-5 sm:py-3.5 md:px-8">
+          <Image src="/logo.webp" alt="Tracking Kredit PT BPR Bank Wonosobo" width={520} height={138} className="h-10 max-w-[62%] w-auto object-contain sm:h-16 md:h-20" priority />
+          <Link href="/login" className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg bg-[#0B5394] px-3 py-2 text-xs font-semibold sm:min-h-[44px] sm:px-4 sm:text-sm text-white transition-colors hover:bg-[#083B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5394]">
+            <LogIn className="h-4 w-4" /> <span>Login</span><span className="hidden sm:inline"> petugas</span>
           </Link>
         </div>
       </header>
 
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-5 sm:py-10 md:px-8 md:py-14">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14">
-          <div>
-            <h1 className="text-3xl font-bold leading-tight text-slate-900 md:text-4xl">Cek status pengajuan kredit</h1>
-            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-600">
+      <section className="mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-10 md:px-8 md:py-14">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold leading-tight text-slate-900 sm:text-3xl md:text-4xl">Cek status pengajuan kredit</h1>
+            <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-600 sm:mt-3 sm:text-[15px]">
               Masukkan nomor registrasi dari bukti pengajuan di cabang. Status dan riwayat proses akan tampil di halaman ini.
             </p>
 
-            <div className="mt-8 border border-slate-200 bg-white p-4 shadow-sm sm:p-5 md:p-6">
+            <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:mt-8 sm:p-5 md:p-6">
               <form action="/" className="space-y-3">
                 <label htmlFor="registration" className="block text-sm font-semibold text-slate-800">Nomor registrasi</label>
-                <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
                   <div className="relative flex-1">
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input
@@ -40,11 +40,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
                       placeholder="Contoh: 001/600557/PST/XII/2026"
                       autoComplete="off"
                       required
-                      autoFocus
-                      className="min-h-[44px] h-12 w-full rounded-md border border-slate-300 bg-white pl-10 pr-3 font-mono text-sm outline-none transition-colors placeholder:text-slate-400 focus:border-[#0B5394] focus:ring-2 focus:ring-blue-100"
+                      className="min-h-[44px] h-12 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 font-mono text-sm outline-none transition-colors placeholder:text-slate-400 focus:border-[#0B5394] focus:ring-2 focus:ring-blue-100"
                     />
                   </div>
-                  <button className="min-h-[44px] h-12 w-full rounded-md bg-[#0B5394] sm:w-auto px-6 text-sm font-semibold text-white transition-colors hover:bg-[#083B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5394] focus-visible:ring-offset-2">
+                  <button className="min-h-[44px] h-12 w-full rounded-lg bg-[#0B5394] sm:w-auto px-6 text-sm font-semibold text-white transition-colors hover:bg-[#083B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5394] focus-visible:ring-offset-2">
                     Tampilkan status
                   </button>
                 </div>
@@ -67,12 +66,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
 
               {app && (
                 <div className="mt-6 border-t border-slate-200 pt-6">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
+                  <div className="flex flex-col items-start justify-between gap-2.5 sm:flex-row sm:flex-wrap">
+                    <div className="min-w-0">
                       <div className="text-xs font-medium text-slate-500">Nomor registrasi</div>
-                      <div className="mt-1 font-mono text-[15px] font-bold text-slate-900">{app.registrationNumber}</div>
+                      <div className="mt-1 break-all font-mono text-[15px] font-bold text-slate-900">{app.registrationNumber}</div>
                     </div>
-                    <span className={`inline-flex max-w-[240px] items-center truncate rounded-full border px-3 py-1.5 text-xs font-semibold ${getBadgeClass(app.currentStatus.badgeColor)}`} title={app.currentStatus.name}>
+                    <span className={`inline-flex max-w-full items-center rounded-full border px-3 py-1.5 text-xs font-semibold sm:max-w-[260px] ${getBadgeClass(app.currentStatus.badgeColor)}`} title={app.currentStatus.name}>
                       {app.currentStatus.name}
                     </span>
                   </div>
